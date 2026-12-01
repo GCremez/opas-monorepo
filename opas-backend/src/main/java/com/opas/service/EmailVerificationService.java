@@ -57,6 +57,11 @@ public class EmailVerificationService {
         emailService.sendVerificationCode(user.getEmail(), code, user.getLanguage());
     }
 
+    /** Someone tried to register this already-verified address: tell the owner, send no code. */
+    public void notifyAccountExists(User user) {
+        emailService.sendAccountExists(user.getEmail(), user.getLanguage());
+    }
+
     /**
      * Checks a submitted code for the user. Returns true and consumes the code on success.
      * On failure returns false and increments the attempt counter, deleting the code once

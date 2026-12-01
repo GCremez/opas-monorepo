@@ -108,7 +108,8 @@
     "signed_in": "Signed in",
     "creating_account": "Creating your account…",
     "account_created": "Account created",
-    "agree_terms": "By creating an account, you agree to our Terms of Use and Privacy policy."
+    "agree_terms": "By creating an account, you agree to our Terms of Use and Privacy policy.",
+    "password_too_common": "That password is too common or has appeared in a data breach. Choose a different one."
   },
   "tabs": {
     "home": "Home",
@@ -500,7 +501,10 @@
     "due_in": "Due in {{count}} day",
     "due_in_plural": "Due in {{count}} days",
     "by_date": "By {{date}}",
-    "ai_disclaimer": "Opas explains letters with AI and can make mistakes. Check dates and amounts against the original letter. This isn't legal advice."
+    "ai_disclaimer": "Opas explains letters with AI and can make mistakes. Check dates and amounts against the original letter. This isn't legal advice.",
+    "scam_likely_title": "This may be a scam",
+    "scam_possible_title": "Check this letter before you act",
+    "scam_advice": "Don't pay or share codes using the details in this letter. Check it yourself on the authority's own website, or in OmaKela, OmaVero or Suomi.fi."
   },
   "draftLetter": {
     "title": "Draft Letter",

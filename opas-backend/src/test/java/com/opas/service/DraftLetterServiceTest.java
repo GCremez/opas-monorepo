@@ -119,13 +119,13 @@ class DraftLetterServiceTest {
                 .thenReturn("Hei Matti Meikäläinen, 010190-123A, pyydämme lisäselvitystä.");
         when(presidioService.scrubPii(anyString(), anyCollection()))
                 .thenReturn("Hei <PERSON>, <FI_PERSONAL_ID>, pyydämme lisäselvitystä.");
-        when(claudeClient.complete(anyString())).thenReturn(new ClaudeClient.Reply("Hyvä Kela, ...", "m", 1, 1));
+        when(claudeClient.complete(anyString(), anyString())).thenReturn(new ClaudeClient.Reply("Hyvä Kela, ...", "m", 1, 1));
         when(draftLetterRepository.save(any(DraftLetter.class))).thenAnswer(i -> i.getArgument(0));
 
         service(true).generateDraft(userId, documentId, new DraftLetterRequest("formal", true));
 
         ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
-        verify(claudeClient).complete(prompt.capture());
+        verify(claudeClient).complete(eq(PromptSafety.SYSTEM_RULES), prompt.capture());
         assertTrue(prompt.getValue().contains("Hei <PERSON>, <FI_PERSONAL_ID>, pyydämme lisäselvitystä."));
         assertFalse(prompt.getValue().contains("Matti"));
         assertFalse(prompt.getValue().contains("010190-123A"));

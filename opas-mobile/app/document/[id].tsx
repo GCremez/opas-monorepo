@@ -341,6 +341,21 @@ export default function DocumentDetailScreen() {
           {/* SUMMARY */}
           {!decoding && activeTab === 'summary' && decode && (
             <View className="px-6 pt-5">
+              {/* Shown above everything: a letter that may be a scam must not read as routine. */}
+              {view && view.scamRisk !== 'none' && (
+                <View
+                  className={`rounded-md border p-4 mb-5 ${view.scamRisk === 'likely' ? 'border-danger' : 'border-warning'}`}
+                  accessibilityRole="alert"
+                >
+                  <Text className={`font-semibold text-label uppercase mb-1.5 ${view.scamRisk === 'likely' ? 'text-danger' : 'text-warning'}`}>
+                    {t(view.scamRisk === 'likely' ? 'document.scam_likely_title' : 'document.scam_possible_title')}
+                  </Text>
+                  {view.scamReasons.map((reason) => (
+                    <Text key={reason} className="font-body text-body-sm text-fg mb-1">• {reason}</Text>
+                  ))}
+                  <Text className="font-body text-body-sm text-fg-soft mt-1">{t('document.scam_advice')}</Text>
+                </View>
+              )}
               {view?.summary ? (
                 justDecoded ? (
                   <StreamingText text={view.summary} className="font-serif text-prose text-fg" />

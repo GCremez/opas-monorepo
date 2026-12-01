@@ -71,6 +71,10 @@ class OneTimeCodeAttemptsTest {
     private SubscriptionService subscriptionService;
     @MockBean
     private AnalyticsDeletionService analyticsDeletionService;
+    @MockBean
+    private LoginAttemptService loginAttemptService;
+    @MockBean
+    private PasswordPolicy passwordPolicy;
 
     @Autowired
     private AuthService authService;

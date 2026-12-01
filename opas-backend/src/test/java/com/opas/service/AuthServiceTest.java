@@ -79,6 +79,10 @@ class AuthServiceTest {
     private UUID userId;
     @Mock
     private AnalyticsDeletionService analyticsDeletionService;
+    @Mock
+    private LoginAttemptService loginAttemptService;
+    @Mock
+    private PasswordPolicy passwordPolicy;
     private User user;
     private Subscription subscription;
 
@@ -87,7 +91,7 @@ class AuthServiceTest {
         service = new AuthService(userRepository, subscriptionRepository, decodeResultRepository,
                 documentRepository, folderRepository, storageService, passwordEncoder, jwtUtil, refreshTokenService,
                 tokenBlacklistService, emailVerificationService, passwordResetService, subscriptionService,
-                analyticsDeletionService);
+                analyticsDeletionService, loginAttemptService, passwordPolicy);
         userId = UUID.randomUUID();
         user = new User();
         user.setId(userId);
@@ -105,7 +109,7 @@ class AuthServiceTest {
 
     @Test
     void registerCreatesUnverifiedUserAndSendsCode() {
-        when(userRepository.existsByEmail("new@example.com")).thenReturn(false);
+        when(userRepository.findByEmail("new@example.com")).thenReturn(Optional.empty());
         when(passwordEncoder.encode("password123")).thenReturn("hashed-password");
         when(userRepository.save(any())).thenAnswer(invocation -> {
             User u = invocation.getArgument(0);
@@ -130,11 +134,41 @@ class AuthServiceTest {
     }
 
     @Test
-    void registerThrowsWhenEmailExists() {
-        when(userRepository.existsByEmail("existing@example.com")).thenReturn(true);
+    void registerWithVerifiedEmailLooksLikeNewSignUpAndTellsTheOwner() {
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
 
-        assertThrows(IllegalArgumentException.class,
-                () -> service.register(new RegisterRequest("existing@example.com", "password123", "User", null)));
+        RegisterResponse response = service.register(new RegisterRequest("test@example.com", "password123", "Someone", null));
+
+        assertTrue(response.verificationRequired());
+        assertEquals("test@example.com", response.email());
+        verify(emailVerificationService).notifyAccountExists(user);
+        verify(emailVerificationService, never()).generateAndSend(any());
+        verify(userRepository, never()).save(any());
+        assertEquals("hashed-password", user.getPasswordHash());
+    }
+
+    @Test
+    void registerWithUnverifiedEmailTakesOverAndResendsCode() {
+        user.setEmailVerified(false);
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.encode("newPassword9")).thenReturn("new-hash");
+
+        RegisterResponse response = service.register(new RegisterRequest("test@example.com", "newPassword9", "Real Owner", "fi"));
+
+        assertTrue(response.verificationRequired());
+        assertEquals("new-hash", user.getPasswordHash());
+        assertEquals("Real Owner", user.getName());
+        verify(emailVerificationService).generateAndSend(user);
+        verify(subscriptionRepository, never()).save(any());
+    }
+
+    @Test
+    void registerRejectsWeakPasswordBeforeTouchingAccounts() {
+        doThrow(new com.opas.config.WeakPasswordException()).when(passwordPolicy).check("12345678", "new@example.com");
+
+        assertThrows(com.opas.config.WeakPasswordException.class,
+                () -> service.register(new RegisterRequest("new@example.com", "12345678", "User", null)));
+        verifyNoInteractions(userRepository, emailVerificationService);
     }
 
     // --- verify-email ---
@@ -322,6 +356,17 @@ class AuthServiceTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> service.login(new LoginRequest("test@example.com", "wrong-password")));
+        verify(loginAttemptService).recordFailure("test@example.com");
+    }
+
+    @Test
+    void loginIsRefusedWhileTheAccountIsLocked() {
+        when(loginAttemptService.isLocked("test@example.com")).thenReturn(true);
+
+        assertThrows(com.opas.config.RateLimitExceededException.class,
+                () -> service.login(new LoginRequest("Test@Example.com", "password123")));
+        verify(passwordEncoder, never()).matches(any(), any());
+        verify(userRepository, never()).findByEmail(anyString());
     }
 
     // --- refresh ---

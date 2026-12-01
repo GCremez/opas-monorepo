@@ -49,6 +49,16 @@ public class GlobalExceptionHandler {
         return detail;
     }
 
+    @ExceptionHandler(WeakPasswordException.class)
+    public ProblemDetail handleWeakPassword(WeakPasswordException e) {
+        // 400 with a code the app turns into "choose a less common password".
+        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        detail.setType(URI.create("about:blank"));
+        detail.setTitle("Weak Password");
+        detail.setProperty("code", "weak_password");
+        return detail;
+    }
+
     @ExceptionHandler(AiConsentRequiredException.class)
     public ProblemDetail handleAiConsentRequired(AiConsentRequiredException e) {
         // 403 with a code the app can act on: show the consent screen again.

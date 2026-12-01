@@ -50,6 +50,15 @@ describe('toDecodeView', () => {
     expect(view?.keyFields).toEqual([]);
   });
 
+  it('reads the scam risk, defaulting to none', () => {
+    const risky = toDecodeView(result({ scamRisk: 'likely', scamReasons: ['Asks for bank codes', '', 3] }));
+    expect(risky?.scamRisk).toBe('likely');
+    expect(risky?.scamReasons).toEqual(['Asks for bank codes']);
+
+    expect(toDecodeView(result({ summary: 'x' }))?.scamRisk).toBe('none');
+    expect(toDecodeView(result({ scamRisk: 'maybe?' }))?.scamRisk).toBe('none');
+  });
+
   it('returns null without structured data', () => {
     expect(toDecodeView(null)).toBeNull();
     expect(toDecodeView(result(null))).toBeNull();

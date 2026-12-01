@@ -10,6 +10,7 @@ import { ChevronLeftIcon } from '../../src/components/icons';
 import { useAuthStore } from '../../src/store/authStore';
 import { useThemeColors } from '../../src/store/themeStore';
 import { LINKS } from '../../src/lib/links';
+import { isWeakPassword } from '../../src/utils/apiError';
 
 function Field({
   label, value, onChangeText, placeholder, ...rest
@@ -69,7 +70,8 @@ export default function RegisterScreen() {
       console.error('[register] failed:', e?.message, e?.code, e?.config?.baseURL, e?.config?.url);
       // Uniform generic message — must not reveal whether the email is already
       // registered (account enumeration) or that the server errored.
-      setError(t('auth.registration_failed'));
+      // A weak password is about the password, not the address, so it can be named.
+      setError(isWeakPassword(e) ? t('auth.password_too_common') : t('auth.registration_failed'));
       setPassage('idle');
     }
   };

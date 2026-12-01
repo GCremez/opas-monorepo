@@ -8,6 +8,7 @@ import { Button } from '../../src/components/ui/Button';
 import { ChevronLeftIcon, MailIcon } from '../../src/components/icons';
 import { useAuthStore } from '../../src/store/authStore';
 import { useThemeColors } from '../../src/store/themeStore';
+import { isWeakPassword } from '../../src/utils/apiError';
 
 // Three-step flow on one screen:
 //   'request' — collect email, request a reset code (enumeration-safe: always advances)
@@ -63,9 +64,10 @@ export default function ResetPasswordScreen() {
     try {
       await confirmPasswordReset(email.trim(), code.trim(), password);
       setStep('done');
-    } catch {
-      // Any bad/expired code is a generic 400 — don't distinguish causes.
-      setError(t('auth.reset_invalid'));
+    } catch (e) {
+      // Any bad/expired code is a generic 400 — don't distinguish causes. A weak new
+      // password is checked before the code and says nothing about the account.
+      setError(isWeakPassword(e) ? t('auth.password_too_common') : t('auth.reset_invalid'));
     } finally {
       setLoading(false);
     }
