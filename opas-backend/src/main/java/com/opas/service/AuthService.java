@@ -1,5 +1,6 @@
 package com.opas.service;
 
+import com.opas.config.RateLimitExceededException;
 import com.opas.config.EmailNotVerifiedException;
 import com.opas.config.JwtUtil;
 import com.opas.config.ResourceNotFoundException;
@@ -52,6 +53,8 @@ public class AuthService {
     private final PasswordResetService passwordResetService;
     private final SubscriptionService subscriptionService;
     private final AnalyticsDeletionService analyticsDeletionService;
+    private final LoginAttemptService loginAttemptService;
+    private final PasswordPolicy passwordPolicy;
 
     /**
      * A valid bcrypt hash computed once at startup. On login for a non-existent email
@@ -66,7 +69,8 @@ public class AuthService {
             StorageService storageService, PasswordEncoder passwordEncoder, JwtUtil jwtUtil,
             RefreshTokenService refreshTokenService, TokenBlacklistService tokenBlacklistService,
             EmailVerificationService emailVerificationService, PasswordResetService passwordResetService,
-            SubscriptionService subscriptionService, AnalyticsDeletionService analyticsDeletionService) {
+            SubscriptionService subscriptionService, AnalyticsDeletionService analyticsDeletionService,
+            LoginAttemptService loginAttemptService, PasswordPolicy passwordPolicy) {
         this.userRepository = userRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.decodeResultRepository = decodeResultRepository;
@@ -81,16 +85,37 @@ public class AuthService {
         this.passwordResetService = passwordResetService;
         this.subscriptionService = subscriptionService;
         this.analyticsDeletionService = analyticsDeletionService;
+        this.loginAttemptService = loginAttemptService;
+        this.passwordPolicy = passwordPolicy;
         this.dummyPasswordHash = passwordEncoder.encode("opas-constant-time-login-placeholder");
     }
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
         String email = normalizeEmail(request.email());
-        if (userRepository.existsByEmail(email)) {
-            // Generic message: do not confirm that the email is already registered
-            // (account enumeration). Registration is also rate-limited (see AuthController).
-            throw new IllegalArgumentException("Registration could not be completed");
+        // Checked before anything else, the same way for every address.
+        passwordPolicy.check(request.password(), email);
+
+        // An address that already has an account gets the same 202 as a new one, so the
+        // sign-up screen can't be used to find out who uses Opas (account enumeration).
+        Optional<User> existing = userRepository.findByEmail(email);
+        if (existing.isPresent()) {
+            User user = existing.get();
+            if (user.isEmailVerified()) {
+                // Keep the response time close to a real sign-up, then tell the real owner.
+                passwordEncoder.encode(request.password());
+                emailVerificationService.notifyAccountExists(user);
+            } else {
+                // Never verified, so nobody has proved they own this inbox. The newest sign-up
+                // takes it over: otherwise whoever registered someone else's address first
+                // would know the password once the real owner verifies it.
+                user.setPasswordHash(passwordEncoder.encode(request.password()));
+                user.setName(request.name());
+                user.setLanguage(normalizeLanguage(request.language()));
+                userRepository.save(user);
+                emailVerificationService.generateAndSend(user);
+            }
+            return RegisterResponse.verificationRequired(email);
         }
 
         User user = new User();
@@ -115,15 +140,23 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        Optional<User> maybeUser = userRepository.findByEmail(normalizeEmail(request.email()));
+        String email = normalizeEmail(request.email());
+        // Per-account lockout: too many wrong passwords for this address in 15 minutes.
+        // Counted for unknown addresses too, so it reveals nothing about who has an account.
+        if (loginAttemptService.isLocked(email)) {
+            throw new RateLimitExceededException();
+        }
+        Optional<User> maybeUser = userRepository.findByEmail(email);
         // Always perform a bcrypt comparison — against the real hash if the user
         // exists, otherwise against a dummy hash — so the response time does not
         // reveal whether the email is registered (timing account enumeration).
         String hash = maybeUser.map(User::getPasswordHash).orElse(dummyPasswordHash);
         boolean matches = passwordEncoder.matches(request.password(), hash);
         if (maybeUser.isEmpty() || !matches) {
+            loginAttemptService.recordFailure(email);
             throw new IllegalArgumentException("Invalid email or password");
         }
+        loginAttemptService.reset(email);
         User user = maybeUser.get();
         if (!user.isEmailVerified()) {
             // Credentials are correct but the address is unverified. Surface a distinct
@@ -319,6 +352,8 @@ public class AuthService {
     // (OneTimeCodeAttemptsTest). Nothing else is written before that exception.
     @Transactional(noRollbackFor = IllegalArgumentException.class)
     public void resetPassword(String email, String code, String newPassword) {
+        // Before the code is used up, so a weak choice doesn't cost the person their code.
+        passwordPolicy.check(newPassword, normalizeEmail(email));
         User user = userRepository.findByEmail(normalizeEmail(email))
                 .orElseThrow(() -> new IllegalArgumentException("Invalid or expired reset code"));
         if (!passwordResetService.verifyAndConsume(user, code)) {
@@ -341,6 +376,7 @@ public class AuthService {
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new IllegalArgumentException("Current password is incorrect");
         }
+        passwordPolicy.check(newPassword, user.getEmail());
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
         // Revoke all existing refresh tokens so a session opened with the old

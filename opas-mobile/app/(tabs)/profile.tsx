@@ -17,6 +17,7 @@ import { CAN_PURCHASE } from '../../src/lib/billing';
 import { canRemind } from '../../src/hooks/usePremium';
 import { withdrawAiConsent } from '../../src/lib/aiConsent';
 import { isAnalyticsEnabled, setAnalyticsEnabled } from '../../src/lib/analytics';
+import { isWeakPassword } from '../../src/utils/apiError';
 import { LINKS, OFFICIAL_SITES } from '../../src/lib/links';
 
 type Lang = 'en' | 'fi' | 'sv';
@@ -200,7 +201,9 @@ export default function ProfileScreen() {
       resetPasswordForm();
       showToast(t('profile.password_changed'));
     } catch (err: any) {
-      const msg = err?.response
+      const msg = isWeakPassword(err)
+        ? t('auth.password_too_common')
+        : err?.response
         ? t('profile.change_password_error')
         : err?.request
           ? t('profile.change_password_error_network')

@@ -108,7 +108,8 @@
     "signed_in": "Kirjauduttu",
     "creating_account": "Luodaan tiliä…",
     "account_created": "Tili luotu",
-    "agree_terms": "Luomalla tilin hyväksyt käyttöehtomme ja tietosuojaselosteemme."
+    "agree_terms": "Luomalla tilin hyväksyt käyttöehtomme ja tietosuojaselosteemme.",
+    "password_too_common": "Salasana on liian yleinen tai se on ollut tietovuodossa. Valitse toinen."
   },
   "tabs": {
     "home": "Koti",
@@ -500,7 +501,10 @@
     "due_in": "Erääntyy {{count}} päivässä",
     "due_in_plural": "Erääntyy {{count}} päivässä",
     "by_date": "Viimeistään {{date}}",
-    "ai_disclaimer": "Opas selittää kirjeet tekoälyn avulla, ja se voi tehdä virheitä. Tarkista päivämäärät ja summat alkuperäisestä kirjeestä. Tämä ei ole oikeudellista neuvontaa."
+    "ai_disclaimer": "Opas selittää kirjeet tekoälyn avulla, ja se voi tehdä virheitä. Tarkista päivämäärät ja summat alkuperäisestä kirjeestä. Tämä ei ole oikeudellista neuvontaa.",
+    "scam_likely_title": "Tämä voi olla huijaus",
+    "scam_possible_title": "Tarkista kirje ennen kuin toimit",
+    "scam_advice": "Älä maksa tai anna tunnuksia tämän kirjeen tietojen avulla. Tarkista asia itse viranomaisen omilta sivuilta tai OmaKelasta, OmaVerosta tai Suomi.fi:stä."
   },
   "draftLetter": {
     "title": "Kirjeluonnos",

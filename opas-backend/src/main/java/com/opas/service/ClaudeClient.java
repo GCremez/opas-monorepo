@@ -68,10 +68,19 @@ public class ClaudeClient {
     }
 
     public Reply complete(String prompt) {
-        BetaMessage message = send(prompt, model, refusalFallback && !bedrock);
+        return complete(null, prompt);
+    }
+
+    /**
+     * {@code system} holds Opas's own rules; {@code prompt} holds the task and the user's
+     * document. Rules in the system prompt weigh more than anything a letter says, which
+     * is the point: a letter must not be able to rewrite them.
+     */
+    public Reply complete(@org.springframework.lang.Nullable String system, String prompt) {
+        BetaMessage message = send(system, prompt, model, refusalFallback && !bedrock);
         if (isRefusal(message) && bedrock && refusalFallback && fallbackModel != null) {
             log.info("Claude declined on {}; retrying once on {}", model, fallbackModel);
-            message = send(prompt, fallbackModel, false);
+            message = send(system, prompt, fallbackModel, false);
         }
 
         BetaStopReason stop = message.stopReason().orElse(null);
@@ -90,11 +99,15 @@ public class ClaudeClient {
                 message.usage().outputTokens());
     }
 
-    private BetaMessage send(String prompt, String modelId, boolean serverSideFallback) {
+    private BetaMessage send(@org.springframework.lang.Nullable String system, String prompt, String modelId,
+            boolean serverSideFallback) {
         var params = MessageCreateParams.builder()
                 .model(modelId)
                 .maxTokens(maxTokens)
                 .addUserMessage(prompt);
+        if (system != null && !system.isBlank()) {
+            params.system(system);
+        }
         if (serverSideFallback) {
             // "default" lets the API pick the fallback model by refusal category, so there's
             // no model list to maintain here.

@@ -108,7 +108,8 @@
     "signed_in": "Inloggad",
     "creating_account": "Skapar ditt konto…",
     "account_created": "Konto skapat",
-    "agree_terms": "Genom att skapa ett konto godkänner du våra användarvillkor och vår integritetspolicy."
+    "agree_terms": "Genom att skapa ett konto godkänner du våra användarvillkor och vår integritetspolicy.",
+    "password_too_common": "Lösenordet är för vanligt eller har förekommit i ett dataintrång. Välj ett annat."
   },
   "tabs": {
     "home": "Hem",
@@ -500,7 +501,10 @@
     "due_in": "Förfaller om {{count}} dag",
     "due_in_plural": "Förfaller om {{count}} dagar",
     "by_date": "Senast {{date}}",
-    "ai_disclaimer": "Opas förklarar brev med hjälp av AI och kan göra fel. Kontrollera datum och belopp mot originalbrevet. Det här är inte juridisk rådgivning."
+    "ai_disclaimer": "Opas förklarar brev med hjälp av AI och kan göra fel. Kontrollera datum och belopp mot originalbrevet. Det här är inte juridisk rådgivning.",
+    "scam_likely_title": "Det här kan vara ett bedrägeri",
+    "scam_possible_title": "Kontrollera brevet innan du gör något",
+    "scam_advice": "Betala inte och dela inga koder med uppgifterna i brevet. Kontrollera själv på myndighetens egen webbplats eller i OmaKela, MinSkatt eller Suomi.fi."
   },
   "draftLetter": {
     "title": "Utkast till brev",

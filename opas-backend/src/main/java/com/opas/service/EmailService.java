@@ -112,6 +112,31 @@ public class EmailService {
                     "Opas har läst ditt brev.", "Din guide genom finländskt pappersarbete.",
                     "Du får det här meddelandet eftersom du skannade ett brev med Opas och inte har öppnat resultatet ännu."));
 
+    /**
+     * Someone tried to sign up with an address that already has a verified account. The
+     * sign-up screen behaves as for a new address (no account enumeration); this email
+     * tells the real owner instead. No link: security mail shouldn't train people to click.
+     */
+    static final Map<String, Copy> ACCOUNT_EXISTS = Map.of(
+            "en", new Copy("en", "You already have an Opas account", "You already have an account",
+                    "Someone just tried to create an Opas account with this email address, but it already has one.",
+                    "If it was you, open the Opas app and sign in. Forgot your password? Tap \u201cForgot password\u201d on the sign-in screen.",
+                    "If it wasn't you, you can ignore this email. Nothing has changed and your password still works.",
+                    "This address already has an Opas account.", "Your guide through Finnish paperwork.",
+                    "You're receiving this because someone tried to sign up for Opas with this email address."),
+            "fi", new Copy("fi", "Sinulla on jo Opas-tili", "Sinulla on jo tili",
+                    "Joku yritti juuri luoda Opas-tilin tällä sähköpostiosoitteella, mutta sillä on jo tili.",
+                    "Jos se olit sinä, avaa Opas-sovellus ja kirjaudu sisään. Unohditko salasanan? Napauta kirjautumisnäytöllä \u201dUnohditko salasanan\u201d.",
+                    "Jos se et ollut sinä, voit jättää tämän viestin huomiotta. Mikään ei muuttunut ja salasanasi toimii yhä.",
+                    "Tällä osoitteella on jo Opas-tili.", "Oppaasi suomalaiseen paperityöhön.",
+                    "Saat tämän viestin, koska joku yritti rekisteröityä Opakseen tällä sähköpostiosoitteella."),
+            "sv", new Copy("sv", "Du har redan ett Opas-konto", "Du har redan ett konto",
+                    "Någon försökte nyss skapa ett Opas-konto med den här e-postadressen, men den har redan ett.",
+                    "Om det var du, öppna Opas-appen och logga in. Glömt lösenordet? Tryck på \u201dGlömt lösenord\u201d på inloggningsskärmen.",
+                    "Om det inte var du kan du ignorera det här meddelandet. Inget har ändrats och ditt lösenord fungerar fortfarande.",
+                    "Den här adressen har redan ett Opas-konto.", "Din guide genom finländskt pappersarbete.",
+                    "Du får det här meddelandet eftersom någon försökte registrera sig på Opas med den här e-postadressen."));
+
     static final Map<String, String> OPEN_BUTTON = Map.of(
             "en", "Open in Opas", "fi", "Avaa Opaksessa", "sv", "Öppna i Opas");
 
@@ -160,6 +185,18 @@ public class EmailService {
                 String.join("\n\n", copy.intro(), copy.instructions(), button + ": " + link, copy.ignore(),
                         "Opas — " + copy.tagline()) + "\n",
                 page(copy, button(link, button)));
+    }
+
+    /** Tells the owner of an existing account that someone tried to sign up with their address. */
+    public void sendAccountExists(String toAddress, String language) {
+        Copy copy = copyFor(ACCOUNT_EXISTS, language);
+        if (!enabled) {
+            log.warn("[mail disabled] account-exists notice for {}", toAddress);
+            return;
+        }
+        deliver(toAddress, copy.subject(),
+                String.join("\n\n", copy.intro(), copy.instructions(), copy.ignore(), "Opas — " + copy.tagline()) + "\n",
+                page(copy, ""));
     }
 
     static Copy copyFor(Map<String, Copy> copies, String language) {

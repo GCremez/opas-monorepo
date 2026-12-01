@@ -84,6 +84,27 @@ class ClaudeClientTest {
     }
 
     @Test
+    void sendsRulesAsTheSystemPrompt() {
+        reply(BetaStopReason.END_TURN, text("ok"));
+
+        new ClaudeClient(anthropic, "anthropic", "claude-sonnet-5-5", "claude-sonnet-5", 16000, true)
+                .complete("Opas rules", "letter");
+
+        MessageCreateParams params = sentParams();
+        assertTrue(params.system().orElseThrow().isString());
+        assertEquals("Opas rules", params.system().orElseThrow().asString());
+    }
+
+    @Test
+    void noSystemPromptWhenNoneGiven() {
+        reply(BetaStopReason.END_TURN, text("ok"));
+
+        new ClaudeClient(anthropic, "anthropic", "claude-sonnet-5-5", "claude-sonnet-5", 16000, true).complete("prompt");
+
+        assertTrue(sentParams().system().isEmpty());
+    }
+
+    @Test
     void fallbackCanBeTurnedOff() {
         reply(BetaStopReason.END_TURN, text("ok"));
 

@@ -119,7 +119,7 @@ public class DraftLetterService {
                 java.util.Collections.singletonList(document.getUser().getName()));
 
         String prompt = buildPrompt(document.getFilename(), content, request.tone(), request.includeOriginal());
-        String generatedText = claudeClient.complete(prompt).text();
+        String generatedText = claudeClient.complete(PromptSafety.SYSTEM_RULES, prompt).text();
 
         DraftLetter draft = new DraftLetter();
         draft.setDocument(document);

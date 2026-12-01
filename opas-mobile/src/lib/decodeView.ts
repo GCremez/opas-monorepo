@@ -20,7 +20,12 @@ export interface DecodeView {
   deadlines: DecodeDeadline[];
   actions: string[];
   keyFields: [label: string, value: string][];
+  /** The AI's read on whether the letter looks like a scam; 'none' when it didn't say. */
+  scamRisk: ScamRisk;
+  scamReasons: string[];
 }
+
+export type ScamRisk = 'none' | 'possible' | 'likely';
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -82,6 +87,11 @@ export function toDecodeView(result: DecodeResult | null | undefined): DecodeVie
     deadlines,
     actions,
     keyFields,
+    scamRisk: d.scamRisk === 'likely' || d.scamRisk === 'possible' ? d.scamRisk : 'none',
+    scamReasons: (Array.isArray(d.scamReasons) ? d.scamReasons : [])
+      .map(text)
+      .filter((x): x is string => x !== null)
+      .slice(0, 3),
   };
 }
 
