@@ -23,7 +23,9 @@
         "buildConfiguration": "Release"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.getopas.app/api/v1"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.getopas.app/api/v1",
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_ompxx9rBvmqhFFHdoPdEMrFgDAtS66vgkgoB2iL4Sbdb",
+        "EXPO_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com"
       }
     },
     "production": {
@@ -32,7 +34,9 @@
         "buildConfiguration": "Release"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.getopas.app/api/v1"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.getopas.app/api/v1",
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_ompxx9rBvmqhFFHdoPdEMrFgDAtS66vgkgoB2iL4Sbdb",
+        "EXPO_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com"
       },
       "autoIncrement": true,
       "android": {
