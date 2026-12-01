@@ -115,6 +115,9 @@ opas:
     endpoint: ${AWS_ENDPOINT_URL:}
     upload-ttl-minutes: 15
   ai:
+    # Version of the AI consent screen people must have agreed to before any letter text
+    # goes to Claude. Must match AI_CONSENT_VERSION in opas-mobile/src/lib/aiConsent.ts.
+    consent-version: ${AI_CONSENT_VERSION:v4}
     # Where Claude runs (see ClaudeConfig):
     # - anthropic (default, decided 11 Nov 2026): the Anthropic API, with ANTHROPIC_API_KEY.
     #   Letter text may be processed outside the EU; the consent screen (v4) and the
@@ -178,6 +181,12 @@ opas:
   notify:
     # "Your letter is ready" email, if the result is still unopened this long after it's done.
     ready-email-after: ${READY_EMAIL_AFTER:PT10M}
+  posthog:
+    # Account deletion also deletes the person and their events in PostHog. Needs a
+    # personal API key with the person:write scope (not the app's public project key).
+    api-host: ${POSTHOG_API_HOST:https://eu.posthog.com}
+    project-id: ${POSTHOG_PROJECT_ID:}
+    personal-api-key: ${POSTHOG_PERSONAL_API_KEY:}
   free-tier:
     # Three, not five: the beta keeps the ceiling low enough that Premium has a reason
     # to exist, and the app, the website and the terms all say three (P1-9).

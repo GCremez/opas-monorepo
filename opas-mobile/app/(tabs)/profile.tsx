@@ -16,6 +16,7 @@ import { useThemeStore, useThemeColors, type Appearance_ } from '../../src/store
 import { CAN_PURCHASE } from '../../src/lib/billing';
 import { canRemind } from '../../src/hooks/usePremium';
 import { withdrawAiConsent } from '../../src/lib/aiConsent';
+import { isAnalyticsEnabled, setAnalyticsEnabled } from '../../src/lib/analytics';
 import { LINKS, OFFICIAL_SITES } from '../../src/lib/links';
 
 type Lang = 'en' | 'fi' | 'sv';
@@ -210,6 +211,18 @@ export default function ProfileScreen() {
     }
   }, [pwCurrent, pwNew, passwordsMatch, meetsLength, changePassword, showToast, t, resetPasswordForm]);
 
+  // Usage data (PostHog) can be switched off here; on by default, remembered per device.
+  const [usageDataOn, setUsageDataOn] = React.useState(true);
+  React.useEffect(() => {
+    isAnalyticsEnabled().then(setUsageDataOn);
+  }, []);
+  const toggleUsageData = async () => {
+    const next = !usageDataOn;
+    setUsageDataOn(next);
+    await setAnalyticsEnabled(next);
+    showToast(next ? t('profile.usage_data_on') : t('profile.usage_data_off'));
+  };
+
   const tier = subscription?.tier ?? plan;
   const aiConsentOn = !!user?.aiConsent;
   const langLabel = LANGUAGES.find((l) => l.key === selectedLang);
@@ -266,6 +279,14 @@ export default function ProfileScreen() {
             valueTone={aiConsentOn ? 'text-accent' : 'text-muted'}
             hideChevron={!aiConsentOn}
             onPress={() => (aiConsentOn ? setShowConsentConfirm(true) : showToast(t('profile.ai_reading_hint')))}
+          />
+          <ValueRow
+            c={c}
+            label={t('profile.share_usage_data')}
+            value={usageDataOn ? t('profile.on') : t('profile.off')}
+            valueTone={usageDataOn ? 'text-accent' : 'text-muted'}
+            hideChevron
+            onPress={toggleUsageData}
           />
         </View>
 

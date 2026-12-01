@@ -12,6 +12,7 @@ import { generateDraftLetter } from '../../src/api/draftLetters';
 import { usePremium } from '../../src/hooks/usePremium';
 import { useThemeColors } from '../../src/store/themeStore';
 import { CAN_PURCHASE } from '../../src/lib/billing';
+import { ReportAnswer } from '../../src/components/ReportAnswer';
 
 export default function DraftLetterScreen() {
   const { id } = useLocalSearchParams<{ id: string; filename?: string }>();
@@ -147,6 +148,7 @@ export default function DraftLetterScreen() {
               </Button>
               <Button variant="primary" block onPress={handleShare}>{t('draftLetter.share')}</Button>
             </View>
+            {!!id && <ReportAnswer documentId={id} target="draft" className="mt-4" />}
             <Button variant="ghost" onPress={() => setDraft(null)} className="mt-4">{t('common.back')}</Button>
           </View>
         )}

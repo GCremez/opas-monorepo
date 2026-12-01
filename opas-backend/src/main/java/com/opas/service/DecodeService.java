@@ -47,6 +47,7 @@ public class DecodeService {
     private final FolderService folderService;
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher events;
+    private final AiConsentGuard aiConsentGuard;
     private final int freeTierLimit;
     @Value("${opas.explanations.all-languages-for-everyone:false}")
     private boolean allLanguagesForEveryone;
@@ -69,7 +70,7 @@ public class DecodeService {
             StorageService storageService, PresidioService presidioService,
             TextExtractionService textExtractionService, EmbeddingService embeddingService,
             UsageTracker usageTracker, ClaudeClient claudeClient, FolderService folderService,
-            ObjectMapper objectMapper, ApplicationEventPublisher events,
+            ObjectMapper objectMapper, ApplicationEventPublisher events, AiConsentGuard aiConsentGuard,
             MeterRegistry registry,
             @Value("${opas.free-tier.monthly-decode-limit}") int freeTierLimit,
             @Value("${opas.ai.input-price-per-mtok}") double inputPricePerMTok,
@@ -87,6 +88,7 @@ public class DecodeService {
         this.folderService = folderService;
         this.objectMapper = objectMapper;
         this.events = events;
+        this.aiConsentGuard = aiConsentGuard;
         this.freeTierLimit = freeTierLimit;
         this.inputPricePerMTok = inputPricePerMTok;
         this.outputPricePerMTok = outputPricePerMTok;
@@ -127,6 +129,9 @@ public class DecodeService {
             throw new IllegalArgumentException("Document is not ready for decoding");
         }
 
+        // Nothing goes to the AI without consent to the current consent screen.
+        aiConsentGuard.require(document.getUser());
+
         int limit = resolveLimit(userId);
 
         long remaining = usageTracker.tryReserve(userId.toString(), ACTION_DECODES, limit);
@@ -138,7 +143,9 @@ public class DecodeService {
         document.setStatus("processing");
         documentRepository.save(document);
 
-        return new DecodeMessage(userId, documentId, scrubPii);
+        // PII is always removed before the AI step. The request's scrubPii is ignored: the
+        // privacy policy promises redaction, so a client must not be able to switch it off.
+        return new DecodeMessage(userId, documentId, true);
     }
 
     /**
@@ -172,10 +179,11 @@ public class DecodeService {
         // (the old behaviour) produced garbage for everything except plain-text uploads.
         String content = textExtractionService.extract(document.getContentType(), fileBytes);
 
-        if (message.scrubPii()) {
-            // The account holder's own name is the one most likely to be on the letter.
-            content = presidioService.scrubPii(content, java.util.Collections.singletonList(document.getUser().getName()));
-        }
+        // Consent can be withdrawn between queueing and processing: check again.
+        aiConsentGuard.require(document.getUser());
+        // Always redact, whatever the message says (older queued messages may carry false).
+        // The account holder's own name is the one most likely to be on the letter.
+        content = presidioService.scrubPii(content, java.util.Collections.singletonList(document.getUser().getName()));
 
         Instant startedAt = Instant.now();
         ClaudeClient.Reply reply = claudeClient.complete(buildDecodePrompt(document.getFilename(), content,
@@ -195,7 +203,7 @@ public class DecodeService {
         // so the client's structured view has content instead of always falling back
         // to the raw dump. Invalid JSON just leaves structuredData null.
         result.setStructuredData(extractJsonObject(rawText));
-        result.setPiiScrubbed(message.scrubPii());
+        result.setPiiScrubbed(true);
         result.setModel(reply.model());
         result.setTokensIn(tokensIn);
         result.setTokensOut(tokensOut);

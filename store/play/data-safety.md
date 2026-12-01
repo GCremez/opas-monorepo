@@ -52,7 +52,7 @@ so the answer is **not shared**.
 
 | Question | Answer |
 |---|---|
-| Is the data processed ephemerally? | **No** for account data, letters, analytics and crash logs — they are stored until deleted or until their retention period ends. Letter text sent to Bedrock is not retained by Anthropic or AWS, but the extracted text and explanation are stored in the Opas database |
+| Is the data processed ephemerally? | **No** for account data, letters, analytics and crash logs — they are stored until deleted or until their retention period ends. Letter text is redacted on the server before it goes to Claude through the Anthropic API; Anthropic doesn't train on it and keeps it only for a limited time under its commercial terms. The extracted text and explanation are stored in the Opas database |
 | Is the data required or optional? | Name, email, user ID, analytics and crash logs are required to use the app. Photos, files, health information inside letters and push tokens are optional |
 | Can users request deletion? | Yes — in-app and at `https://getopas.app/delete-account/` |
 | Retention | Letters and account: until deleted. Usage events and crash reports: 12 months. See the privacy policy |
@@ -65,7 +65,7 @@ the next release.
 1. **No letter content in analytics.** `analytics.ts` accepts only strings,
    numbers, booleans and nulls, and no call site passes letter text. `sendDefaultPii`
    is false. Do not add session replay or autocapture.
-2. **Redaction runs before the AI.** The privacy policy promises names, ID codes
+2. **Redaction runs before the AI.** The server always redacts (the request can't switch it off) and refuses to send any letter to the AI without consent to the current consent screen (`AiConsentGuard`). The privacy policy promises names, ID codes
    and addresses are removed on the server first. Moving to on-device OCR (P2-2)
    changes the wording, not the promise.
 3. **No billing data in the app.** If Play Billing lands (P1-6), add "Purchase

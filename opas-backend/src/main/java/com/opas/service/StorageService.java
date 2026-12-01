@@ -78,6 +78,21 @@ public class StorageService {
     }
 
     /**
+     * The first {@code length} bytes of an object (a ranged GET), to check what a file
+     * really is without downloading all of it. Null when the object doesn't exist.
+     */
+    @Nullable
+    public byte[] getObjectPrefix(String key, int length) {
+        try {
+            ResponseBytes<?> bytes = s3Client.getObjectAsBytes(GetObjectRequest.builder()
+                    .bucket(bucketName).key(key).range("bytes=0-" + (length - 1)).build());
+            return bytes.asByteArray();
+        } catch (software.amazon.awssdk.services.s3.model.NoSuchKeyException e) {
+            return null;
+        }
+    }
+
+    /**
      * HEAD the S3 object to retrieve its actual stored metadata (size, content-type)
      * without downloading the bytes. Returns null if the object doesn't exist.
      * Used at confirm time to verify the client's declared metadata matches reality.

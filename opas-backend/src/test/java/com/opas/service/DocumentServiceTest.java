@@ -93,11 +93,40 @@ class DocumentServiceTest {
                         .contentType("application/pdf")
                         .contentLength(1024L)
                         .build());
+        when(storageService.getObjectPrefix(document.getS3Key(), 16)).thenReturn("%PDF-1.7\n".getBytes());
 
         service.confirmUpload(userId, documentId, null);
 
         assertEquals("uploaded", document.getStatus());
         verify(documentRepository).save(document);
+    }
+
+    @Test
+    void confirmUploadRejectsContentThatIsNotWhatItClaims() {
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+        when(storageService.headObject(document.getS3Key()))
+                .thenReturn(HeadObjectResponse.builder().contentType("application/pdf").contentLength(1024L).build());
+        when(storageService.getObjectPrefix(document.getS3Key(), 16))
+                .thenReturn("<html><script>".getBytes());
+
+        assertThrows(IllegalArgumentException.class, () -> service.confirmUpload(userId, documentId, null));
+        assertEquals("failed", document.getStatus());
+        verify(storageService).deleteObject(document.getS3Key());
+    }
+
+    @Test
+    void uploadKeyNeverContainsTheFilename() {
+        when(userRepository.getReferenceById(userId)).thenReturn(user);
+        when(documentRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(storageService.generatePresignedUploadUrl(anyString(), anyString(), anyLong(), any(Duration.class)))
+                .thenReturn("https://presigned.url");
+
+        service.requestUploadUrl(userId, new UploadUrlRequest("..", "application/pdf", 10));
+
+        var key = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(storageService).generatePresignedUploadUrl(key.capture(), anyString(), anyLong(), any(Duration.class));
+        assertTrue(key.getValue().endsWith("/original"));
+        assertFalse(key.getValue().contains(".."));
     }
 
     @Test

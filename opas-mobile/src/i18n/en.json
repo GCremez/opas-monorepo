@@ -445,7 +445,10 @@
     "ai_reading_withdrawn": "AI reading turned off",
     "ai_reading_error": "Could not turn it off. Check your connection and try again.",
     "remaining_short": "{{remaining}} of {{limit}} left",
-    "terms": "Terms of Use"
+    "terms": "Terms of Use",
+    "share_usage_data": "Share usage data",
+    "usage_data_on": "Usage data on",
+    "usage_data_off": "Usage data off"
   },
   "document": {
     "title": "Document",
@@ -626,5 +629,15 @@
   },
   "legal": {
     "not_affiliated": "Opas is an independent app. It is not run by, or connected to, Kela, Vero, Migri or any other Finnish authority. For official information, visit their websites."
+  },
+  "report": {
+    "button": "Report this answer",
+    "title": "What's wrong with this answer?",
+    "incorrect": "It's wrong or misleading",
+    "offensive": "It's offensive or inappropriate",
+    "unsafe": "It could cause harm",
+    "other": "Something else",
+    "thanks": "Thanks — we'll look at it",
+    "error": "Couldn't send the report. Try again."
   }
 }

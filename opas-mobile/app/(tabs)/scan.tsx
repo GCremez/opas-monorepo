@@ -20,6 +20,7 @@ import { folderName } from '../../src/lib/folders';
 import { track } from '../../src/lib/analytics';
 import { CAN_PURCHASE } from '../../src/lib/billing';
 import { hasAiConsent, grantAiConsent } from '../../src/lib/aiConsent';
+import { prepareImageForUpload, jpegName } from '../../src/lib/prepareImage';
 import { AiConsent } from '../../src/components/AiConsent';
 import { useAuthStore } from '../../src/store/authStore';
 
@@ -203,7 +204,8 @@ export default function ScanScreen() {
       const photo = await cameraRef.current.takePictureAsync({ quality: 0.8 });
       if (!photo) { setState('ready'); return; }
       track('scan_photo_captured');
-      await run(`scan_${Date.now()}.jpg`, 'image/jpeg', photo.uri, 'camera', startedAt);
+      const image = await prepareImageForUpload(photo.uri);
+      await run(`scan_${Date.now()}.jpg`, image.contentType, image.uri, 'camera', startedAt);
     } catch {
       setState('error');
       track('scan_failed', { error: 'capture_exception', stage: 'capture' });
@@ -216,7 +218,16 @@ export default function ScanScreen() {
     const asset = result.assets[0];
     track('scan_started', { source: 'gallery' });
     track('scan_gallery_pick');
-    await run(asset.fileName ?? `photo_${Date.now()}.jpg`, asset.mimeType ?? 'image/jpeg', asset.uri, 'gallery', Date.now());
+    let image: { uri: string; contentType: string };
+    try {
+      // HEIC/WebP from the gallery and huge originals become a 2048 px JPEG.
+      image = await prepareImageForUpload(asset.uri);
+    } catch {
+      setState('error');
+      track('scan_failed', { error: 'image_convert', stage: 'gallery' });
+      return;
+    }
+    await run(jpegName(asset.fileName ?? `photo_${Date.now()}.jpg`), image.contentType, image.uri, 'gallery', Date.now());
   };
 
   // Official mail now arrives digitally (OmaKela, Suomi.fi Messages) as PDFs, so a

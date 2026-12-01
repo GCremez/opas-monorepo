@@ -33,6 +33,7 @@ public class DraftLetterService {
     private final ClaudeClient claudeClient;
     private final RateLimiter rateLimiter;
     private final boolean freeForEveryone;
+    private final AiConsentGuard aiConsentGuard;
 
     /**
      * Drafts per account per day. Each one is a full Claude call (and an OCR call for a
@@ -46,7 +47,7 @@ public class DraftLetterService {
             DraftLetterRepository draftLetterRepository, UserRepository userRepository,
             SubscriptionRepository subscriptionRepository, StorageService storageService,
             TextExtractionService textExtractionService, PresidioService presidioService,
-            ClaudeClient claudeClient, RateLimiter rateLimiter,
+            ClaudeClient claudeClient, RateLimiter rateLimiter, AiConsentGuard aiConsentGuard,
             @Value("${opas.drafts.free-for-everyone:false}") boolean freeForEveryone) {
         this.documentRepository = documentRepository;
         this.draftLetterRepository = draftLetterRepository;
@@ -58,6 +59,7 @@ public class DraftLetterService {
         this.claudeClient = claudeClient;
         this.rateLimiter = rateLimiter;
         this.freeForEveryone = freeForEveryone;
+        this.aiConsentGuard = aiConsentGuard;
     }
 
     /**
@@ -93,6 +95,8 @@ public class DraftLetterService {
         if (!draftsIncluded(userId)) {
             throw new IllegalArgumentException("Premium subscription required to generate draft letters");
         }
+        // The letter text goes to Claude here too: same consent rule as decoding.
+        aiConsentGuard.require(document.getUser());
 
         // The tone goes into the prompt, so only the tones the app offers are accepted:
         // free text here turned the endpoint into an open prompt.
