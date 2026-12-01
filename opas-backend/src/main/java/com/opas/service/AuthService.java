@@ -51,6 +51,7 @@ public class AuthService {
     private final EmailVerificationService emailVerificationService;
     private final PasswordResetService passwordResetService;
     private final SubscriptionService subscriptionService;
+    private final AnalyticsDeletionService analyticsDeletionService;
 
     /**
      * A valid bcrypt hash computed once at startup. On login for a non-existent email
@@ -65,7 +66,7 @@ public class AuthService {
             StorageService storageService, PasswordEncoder passwordEncoder, JwtUtil jwtUtil,
             RefreshTokenService refreshTokenService, TokenBlacklistService tokenBlacklistService,
             EmailVerificationService emailVerificationService, PasswordResetService passwordResetService,
-            SubscriptionService subscriptionService) {
+            SubscriptionService subscriptionService, AnalyticsDeletionService analyticsDeletionService) {
         this.userRepository = userRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.decodeResultRepository = decodeResultRepository;
@@ -79,6 +80,7 @@ public class AuthService {
         this.emailVerificationService = emailVerificationService;
         this.passwordResetService = passwordResetService;
         this.subscriptionService = subscriptionService;
+        this.analyticsDeletionService = analyticsDeletionService;
         this.dummyPasswordHash = passwordEncoder.encode("opas-constant-time-login-placeholder");
     }
 
@@ -268,7 +270,11 @@ public class AuthService {
         userRepository.deleteById(userId);
         // Remove the files only once the rows are really gone: deleting them mid-transaction
         // would leave an intact account with missing files if the commit then failed.
-        runAfterCommit(() -> s3Keys.forEach(storageService::deleteObject));
+        runAfterCommit(() -> {
+            s3Keys.forEach(storageService::deleteObject);
+            // The analytics identity is the account UUID; the Data safety form promises it goes too.
+            analyticsDeletionService.deletePerson(userId.toString());
+        });
     }
 
     private static void runAfterCommit(Runnable action) {

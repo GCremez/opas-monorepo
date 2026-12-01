@@ -445,7 +445,10 @@
     "ai_reading_withdrawn": "Tekoälyluku poistettu käytöstä",
     "ai_reading_error": "Poistaminen ei onnistunut. Tarkista yhteys ja yritä uudelleen.",
     "remaining_short": "{{remaining}}/{{limit}} jäljellä",
-    "terms": "Käyttöehdot"
+    "terms": "Käyttöehdot",
+    "share_usage_data": "Jaa käyttötietoja",
+    "usage_data_on": "Käyttötiedot päällä",
+    "usage_data_off": "Käyttötiedot pois"
   },
   "document": {
     "title": "Asiakirja",
@@ -626,5 +629,15 @@
   },
   "legal": {
     "not_affiliated": "Opas on itsenäinen sovellus. Sitä eivät ylläpidä Kela, Verohallinto, Migri tai muut suomalaiset viranomaiset, eikä se liity niihin. Virallista tietoa löydät niiden verkkosivuilta."
+  },
+  "report": {
+    "button": "Ilmoita vastauksesta",
+    "title": "Mikä tässä vastauksessa on vialla?",
+    "incorrect": "Se on väärä tai harhaanjohtava",
+    "offensive": "Se on loukkaava tai sopimaton",
+    "unsafe": "Siitä voi olla haittaa",
+    "other": "Jokin muu",
+    "thanks": "Kiitos – tarkistamme sen",
+    "error": "Ilmoitusta ei voitu lähettää. Yritä uudelleen."
   }
 }

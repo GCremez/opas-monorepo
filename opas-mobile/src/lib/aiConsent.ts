@@ -44,9 +44,10 @@ export async function hasAiConsent(email: string | undefined, serverVersion?: st
     local = false;
   }
   // Agreed on this device before consent was recorded on the server (or the earlier
-  // request failed): send it now, in the background.
+  // request failed): send it now. Awaited, because the server refuses to read a letter
+  // without its own record of consent.
   if (local && serverVersion !== undefined) {
-    void recordOnServer();
+    await recordOnServer();
   }
   return local;
 }

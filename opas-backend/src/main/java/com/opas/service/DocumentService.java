@@ -104,7 +104,9 @@ public class DocumentService {
     @Transactional
     public DocumentResponse requestUploadUrl(UUID userId, UploadUrlRequest request) {
         User user = userRepository.getReferenceById(userId);
-        String s3Key = userId + "/" + UUID.randomUUID() + "/" + request.filename();
+        // The user's filename stays in the database only. Keeping it out of the object key
+        // means names like ".." or odd Unicode can never shape the storage path.
+        String s3Key = userId + "/" + UUID.randomUUID() + "/original";
 
         Document document = new Document();
         document.setUser(user);
@@ -151,6 +153,15 @@ public class DocumentService {
                 && actualSize.longValue() != document.getFileSize().longValue()) {
             throw new IllegalArgumentException("File size mismatch: S3 object is "
                     + actualSize + " bytes but declared size was " + document.getFileSize());
+        }
+        // The declared type is only a label the client chose. Check the file's first bytes,
+        // so an HTML page or a binary can't be stored as an "image" or "PDF".
+        byte[] prefix = storageService.getObjectPrefix(document.getS3Key(), 16);
+        if (!FileSignatures.matches(document.getContentType(), prefix)) {
+            storageService.deleteObject(document.getS3Key());
+            document.setStatus("failed");
+            documentRepository.save(document);
+            throw new IllegalArgumentException("File content does not match its type");
         }
         document.setStatus("uploaded");
         documentRepository.save(document);

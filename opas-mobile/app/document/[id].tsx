@@ -22,6 +22,7 @@ import { CAN_PURCHASE } from '../../src/lib/billing';
 import { addToCalendar } from '../../src/utils/calendar';
 import { daysUntil, formatDate, nextDeadline, parseIsoDate, toDecodeView } from '../../src/lib/decodeView';
 import { caseOf } from '../../src/lib/cases';
+import { ReportAnswer } from '../../src/components/ReportAnswer';
 
 type TabView = 'summary' | 'original' | 'dates' | 'actions';
 type DecodeState = 'idle' | 'running' | 'failed';
@@ -478,7 +479,10 @@ export default function DocumentDetailScreen() {
           )}
 
           {!decoding && !!decode && activeTab !== 'original' && (
-            <Text className="font-serif-italic text-[14px] leading-[21px] text-muted mx-6 mt-8">{t('document.ai_disclaimer')}</Text>
+            <>
+              <Text className="font-serif-italic text-[14px] leading-[21px] text-muted mx-6 mt-8">{t('document.ai_disclaimer')}</Text>
+              <ReportAnswer documentId={doc.id} target="decode" className="mx-6 mt-3" />
+            </>
           )}
         </ScrollView>
 

@@ -63,11 +63,12 @@ class DecodeServiceTest {
     void setUp() {
         service = new DecodeService(documentRepository, userRepository, decodeResultRepository, subscriptionRepository,
                 storageService, presidioService, textExtractionService, embeddingService, usageTracker, claudeClient, folderService,
-                new com.fasterxml.jackson.databind.ObjectMapper(), events,
+                new com.fasterxml.jackson.databind.ObjectMapper(), events, new AiConsentGuard("v4"),
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), 5, 2.00, 10.00);
         userId = UUID.randomUUID();
         user = new User();
         user.setId(userId);
+        user.recordAiConsent("v4", java.time.Instant.now());
         documentId = UUID.randomUUID();
         document = new Document();
         document.setId(documentId);
@@ -174,12 +175,13 @@ class DecodeServiceTest {
     }
 
     @Test
-    void processDecodeSkipsPiiScrubWhenFlagFalse() {
+    void processDecodeScrubsPiiEvenWhenMessageSaysFalse() {
         when(decodeResultRepository.findByDocumentId(documentId)).thenReturn(List.of());
         when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
         when(userRepository.getReferenceById(userId)).thenReturn(user);
         when(storageService.getObjectBytes(anyString())).thenReturn("file content".getBytes());
         when(textExtractionService.extract(any(), any())).thenReturn("file content");
+        when(presidioService.scrubPii(anyString(), anyCollection())).thenReturn("scrubbed content");
 
         mockClaude();
 
@@ -189,10 +191,50 @@ class DecodeServiceTest {
             return r;
         });
 
-        DecodeMessage decodeMessage = new DecodeMessage(userId, documentId, false);
-        service.processDecode(decodeMessage);
+        service.processDecode(new DecodeMessage(userId, documentId, false));
 
-        verify(presidioService, never()).scrubPii(anyString(), anyCollection());
+        verify(presidioService).scrubPii(anyString(), anyCollection());
+    }
+
+    @Test
+    void validateAndReserveAlwaysAsksForScrubbing() {
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+        when(usageTracker.tryReserve(anyString(), anyString(), anyInt())).thenReturn(2L);
+
+        assertTrue(service.validateAndReserve(userId, documentId, false).scrubPii());
+    }
+
+    @Test
+    void validateAndReserveRejectsWithoutAiConsent() {
+        user.withdrawAiConsent();
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+
+        assertThrows(com.opas.config.AiConsentRequiredException.class,
+                () -> service.validateAndReserve(userId, documentId, true));
+        verify(usageTracker, never()).tryReserve(anyString(), anyString(), anyInt());
+    }
+
+    @Test
+    void validateAndReserveRejectsOldConsentVersion() {
+        user.recordAiConsent("v3", java.time.Instant.now());
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+
+        assertThrows(com.opas.config.AiConsentRequiredException.class,
+                () -> service.validateAndReserve(userId, documentId, true));
+    }
+
+    @Test
+    void processDecodeStopsWhenConsentWithdrawnAfterQueueing() {
+        user.withdrawAiConsent();
+        when(decodeResultRepository.findByDocumentId(documentId)).thenReturn(List.of());
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+        when(userRepository.getReferenceById(userId)).thenReturn(user);
+        when(storageService.getObjectBytes(anyString())).thenReturn("file content".getBytes());
+        when(textExtractionService.extract(any(), any())).thenReturn("file content");
+
+        assertThrows(com.opas.config.AiConsentRequiredException.class,
+                () -> service.processDecode(new DecodeMessage(userId, documentId, true)));
+        verify(claudeClient, never()).complete(anyString());
     }
 
     @Test

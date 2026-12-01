@@ -1,7 +1,8 @@
 {
   "cli": {
     "version": ">= 14.7.1",
-    "requireCommit": false
+    "requireCommit": false,
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
@@ -32,6 +33,10 @@
       },
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://api.getopas.app/api/v1"
+      },
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
       }
     }
   },

@@ -49,11 +49,11 @@ hide a new error in the files below.
   rejects a duplicate code.
 - [ ] Confirm `app.json` still blocks `RECORD_AUDIO`,
   `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM` and `SYSTEM_ALERT_WINDOW`.
-- [ ] Check whether `READ_MEDIA_IMAGES` is still needed. The Android photo
-  picker (`ImagePicker.launchImageLibraryAsync`) does not need broad library
-  access on Android 13+. If the build works without it, remove it from
-  `app.json`; otherwise Play asks for the **Photo and video permissions**
-  declaration and may reject the broad request.
+- [x] `READ_MEDIA_IMAGES` is removed from `app.json` and blocked, with the other
+  broad media and storage permissions. The Android photo picker
+  (`ImagePicker.launchImageLibraryAsync`) needs none of them, so Play asks for no
+  **Photo and video permissions** declaration. Check the gallery pick still works
+  on an Android 13+ device.
 - [ ] `npx eas-cli@latest build --platform android --profile production`
 - [ ] Keep the upload keystore. `eas credentials` shows where it is; losing it
   means a new upload key and a Play support request. With Play App Signing,
@@ -146,10 +146,12 @@ test; it is the cheapest crash test available.
 
 Fix these before the production rollout, not before closed testing:
 
-- [ ] **Report offensive AI output.** Play's AI-Generated Content policy
-  requires an in-app control. The planned "Something's wrong" button (P1-5)
-  does not exist. Add at least a mailto/report sheet that sends the document ID
-  and a reason, with no letter text, and record it server-side.
+- [x] **Report offensive AI output.** Play's AI-Generated Content policy
+  requires an in-app control. "Report this answer" sits under every explanation
+  and reply draft (`ReportAnswer`), sends the document ID, which output and a
+  reason (no letter text) to `POST /documents/{id}/feedback`, and is stored in
+  `ai_feedback`. Review reports weekly:
+  `SELECT created_at, target, reason, comment FROM ai_feedback ORDER BY created_at DESC;`
 - [ ] **Demo account still valid.** It must survive the review window.
 - [ ] **No dead ends.** Every screen reachable without a letter, without a
   network and with an expired session has a way back. The 404/letter page and

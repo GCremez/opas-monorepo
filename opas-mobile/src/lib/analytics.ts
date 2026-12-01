@@ -8,6 +8,7 @@
 //
 // GDPR: users are in Finland — default to the EU cloud, never US.
 import PostHog from 'posthog-react-native';
+import * as SecureStore from 'expo-secure-store';
 
 // PostHog only accepts JSON-serializable property values (no `undefined`).
 type Props = Record<string, string | number | boolean | null>;
@@ -17,7 +18,39 @@ let client: PostHog | null = null;
 const KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com';
 
+// The person can switch usage data off under Profile (ePrivacy / GDPR). Remembered on
+// the device; while it is off nothing is captured or identified.
+const OPT_OUT_KEY = 'analytics_opt_out';
+let enabled = true;
+
+export async function isAnalyticsEnabled(): Promise<boolean> {
+  try {
+    return (await SecureStore.getItemAsync(OPT_OUT_KEY)) !== '1';
+  } catch {
+    return true;
+  }
+}
+
+export async function setAnalyticsEnabled(on: boolean): Promise<void> {
+  enabled = on;
+  try {
+    await SecureStore.setItemAsync(OPT_OUT_KEY, on ? '0' : '1');
+  } catch {
+    // Still applied for this session.
+  }
+  if (!client) return;
+  if (on) {
+    await client.optIn();
+  } else {
+    await client.optOut();
+  }
+}
+
 export function initAnalytics(): void {
+  void isAnalyticsEnabled().then((on) => {
+    enabled = on;
+    if (!on) void client?.optOut();
+  });
   if (client || !KEY) return;
   client = new PostHog(KEY, {
     host: HOST,
@@ -30,12 +63,14 @@ export function initAnalytics(): void {
 }
 
 export function identify(userId: string, properties?: Props): void {
+  if (!enabled) return;
   client?.identify(userId, properties);
 }
 
 export function track(event: string, properties?: Props): void {
   // Stamp platform on every event so mobile vs any future web/back-end events are
   // distinguishable in PostHog. NEVER pass name/email/document content here.
+  if (!enabled) return;
   client?.capture(event, { ...properties, platform: 'mobile' });
 }
 

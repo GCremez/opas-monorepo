@@ -445,7 +445,10 @@
     "ai_reading_withdrawn": "AI-läsning avstängd",
     "ai_reading_error": "Det gick inte att stänga av. Kontrollera anslutningen och försök igen.",
     "remaining_short": "{{remaining}} av {{limit}} kvar",
-    "terms": "Användarvillkor"
+    "terms": "Användarvillkor",
+    "share_usage_data": "Dela användningsdata",
+    "usage_data_on": "Användningsdata på",
+    "usage_data_off": "Användningsdata av"
   },
   "document": {
     "title": "Dokument",
@@ -626,5 +629,15 @@
   },
   "legal": {
     "not_affiliated": "Opas är en fristående app. Den drivs inte av och har ingen koppling till FPA, Skatteförvaltningen, Migri eller någon annan finsk myndighet. Officiell information finns på deras webbplatser."
+  },
+  "report": {
+    "button": "Rapportera svaret",
+    "title": "Vad är fel med svaret?",
+    "incorrect": "Det är fel eller vilseledande",
+    "offensive": "Det är stötande eller olämpligt",
+    "unsafe": "Det kan orsaka skada",
+    "other": "Något annat",
+    "thanks": "Tack – vi tittar på det",
+    "error": "Rapporten kunde inte skickas. Försök igen."
   }
 }

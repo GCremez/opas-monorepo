@@ -77,6 +77,8 @@ class AuthServiceTest {
 
     private AuthService service;
     private UUID userId;
+    @Mock
+    private AnalyticsDeletionService analyticsDeletionService;
     private User user;
     private Subscription subscription;
 
@@ -84,7 +86,8 @@ class AuthServiceTest {
     void setUp() {
         service = new AuthService(userRepository, subscriptionRepository, decodeResultRepository,
                 documentRepository, folderRepository, storageService, passwordEncoder, jwtUtil, refreshTokenService,
-                tokenBlacklistService, emailVerificationService, passwordResetService, subscriptionService);
+                tokenBlacklistService, emailVerificationService, passwordResetService, subscriptionService,
+                analyticsDeletionService);
         userId = UUID.randomUUID();
         user = new User();
         user.setId(userId);
@@ -510,6 +513,7 @@ class AuthServiceTest {
         verify(subscriptionRepository).delete(subscription);
         verify(refreshTokenService).invalidateAll(userId.toString());
         verify(userRepository).deleteById(userId);
+        verify(analyticsDeletionService).deletePerson(userId.toString());
     }
 
     @Test

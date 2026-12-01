@@ -54,6 +54,7 @@ class DraftLetterServiceTest {
         userId = UUID.randomUUID();
         user = new User();
         user.setId(userId);
+        user.recordAiConsent("v4", java.time.Instant.now());
         documentId = UUID.randomUUID();
         document = new Document();
         document.setId(documentId);
@@ -67,7 +68,7 @@ class DraftLetterServiceTest {
     private DraftLetterService service(boolean freeForEveryone) {
         return new DraftLetterService(documentRepository, draftLetterRepository, userRepository,
                 subscriptionRepository, storageService, textExtractionService, presidioService,
-                claudeClient, rateLimiter, freeForEveryone);
+                claudeClient, rateLimiter, new AiConsentGuard("v4"), freeForEveryone);
     }
 
     private void premium(boolean isPremium) {
@@ -97,6 +98,16 @@ class DraftLetterServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> service(false).generateDraft(userId, documentId, new DraftLetterRequest("formal", true)));
         verifyNoInteractions(claudeClient);
+    }
+
+    @Test
+    void nothingIsSentWithoutAiConsent() {
+        user.withdrawAiConsent();
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+
+        assertThrows(com.opas.config.AiConsentRequiredException.class,
+                () -> service(true).generateDraft(userId, documentId, new DraftLetterRequest("formal", true)));
+        verifyNoInteractions(claudeClient, storageService);
     }
 
     @Test

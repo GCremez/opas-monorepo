@@ -69,6 +69,8 @@ class OneTimeCodeAttemptsTest {
     private TokenBlacklistService tokenBlacklistService;
     @MockBean
     private SubscriptionService subscriptionService;
+    @MockBean
+    private AnalyticsDeletionService analyticsDeletionService;
 
     @Autowired
     private AuthService authService;
