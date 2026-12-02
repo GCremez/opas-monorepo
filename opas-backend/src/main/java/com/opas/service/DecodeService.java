@@ -227,13 +227,18 @@ public class DecodeService {
         claudeTokensIn.increment(tokensIn);
         claudeTokensOut.increment(tokensOut);
 
-        // Populate the document's embedding so semantic search can find it. Best-effort:
-        // an embedding failure must not fail an otherwise-successful decode.
-        try {
-            embeddingService.storeEmbedding(document.getId(), content);
-        } catch (Exception e) {
-            log.warn("Failed to store embedding for document {}: {}", document.getId(), e.getMessage());
-        }
+        // Populate the document's embedding so semantic search can find it. Best-effort, and
+        // only after this decode has committed: an embedding failure must never undo or block
+        // an otherwise-successful decode.
+        UUID embedDocumentId = document.getId();
+        String embedText = content;
+        afterCommit(() -> {
+            try {
+                embeddingService.storeEmbedding(embedDocumentId, embedText);
+            } catch (Exception e) {
+                log.warn("Failed to store embedding for document {}: {}", embedDocumentId, e.getMessage());
+            }
+        });
 
         // Priced at the configured model's rates; a refusal fallback answered by another model
         // is rare enough not to warrant per-model pricing here.
@@ -426,5 +431,20 @@ public class DecodeService {
                 result.getStartedAt() != null && result.getCompletedAt() != null
                         ? Duration.between(result.getStartedAt(), result.getCompletedAt()).toMillis() : 0,
                 result.getCreatedAt());
+    }
+
+    /** Runs {@code action} once the current transaction commits, or now if there is none. */
+    private static void afterCommit(Runnable action) {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            action.run();
+                        }
+                    });
+        } else {
+            action.run();
+        }
     }
 }
