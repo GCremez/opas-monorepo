@@ -25,7 +25,8 @@
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://api.getopas.app/api/v1",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_ompxx9rBvmqhFFHdoPdEMrFgDAtS66vgkgoB2iL4Sbdb",
-        "EXPO_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com"
+        "EXPO_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production": {
@@ -36,7 +37,8 @@
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://api.getopas.app/api/v1",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_ompxx9rBvmqhFFHdoPdEMrFgDAtS66vgkgoB2iL4Sbdb",
-        "EXPO_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com"
+        "EXPO_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       },
       "autoIncrement": true,
       "android": {
