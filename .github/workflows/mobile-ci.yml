@@ -8,11 +8,9 @@ on:
     paths:
       - 'opas-mobile/**'
       - '.github/workflows/mobile-ci.yml'
+  # Every pull request to main, so the required checks always report (see detect-changes.yml).
   pull_request:
     branches: [main]
-    paths:
-      - 'opas-mobile/**'
-      - '.github/workflows/mobile-ci.yml'
   workflow_dispatch:
     inputs:
       build:
@@ -33,8 +31,17 @@ defaults:
     working-directory: opas-mobile
 
 jobs:
+  changes:
+    uses: ./.github/workflows/detect-changes.yml
+    permissions:
+      pull-requests: read
+    with:
+      pattern: '^(opas-mobile/|\.github/workflows/(mobile-ci|detect-changes)\.yml$)'
+
   lint-and-test:
     name: Typecheck, Lint & Test
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
