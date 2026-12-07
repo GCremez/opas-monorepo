@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opas Atlas · the design system, the app and the site in one place</title>
+<meta name="description" content="Every token, component, motion, screen and rule that Opas is made of.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@property --bg{syntax:'<color>';inherits:true;initial-value:#f2ede2}
+@property --surface{syntax:'<color>';inherits:true;initial-value:#eae3d3}
+@property --surface-2{syntax:'<color>';inherits:true;initial-value:#e3dbc8}
+@property --fg{syntax:'<color>';inherits:true;initial-value:#211e16}
+@property --fg-soft{syntax:'<color>';inherits:true;initial-value:#4c473c}
+@property --muted{syntax:'<color>';inherits:true;initial-value:#666054}
+@property --accent{syntax:'<color>';inherits:true;initial-value:#35503f}
+@property --warning{syntax:'<color>';inherits:true;initial-value:#835817}
+@property --danger{syntax:'<color>';inherits:true;initial-value:#9c3a2c}
+:root{
+  --bg:#f2ede2;--surface:#eae3d3;--surface-2:#e3dbc8;--fg:#211e16;--fg-soft:#4c473c;--muted:#666054;
+  --hair:rgba(33,30,22,.12);--rule:rgba(33,30,22,.22);--accent:#35503f;--on-accent:#f2ede2;--warning:#835817;--danger:#9c3a2c;--info:#42606f;--node:#cdbfa6;
+  --paper:#fbf8f1;--paper-ink:#211e16;--paper-muted:#666054;--pine:#35503f;--ochre:#835817;
+  --display:'Newsreader',Georgia,serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --settle:cubic-bezier(.22,1,.36,1);--io:cubic-bezier(.65,0,.35,1);
+  transition:--bg .9s var(--io),--surface .9s var(--io),--surface-2 .9s var(--io),--fg .9s var(--io),--fg-soft .9s var(--io),--muted .9s var(--io),--accent .9s var(--io),--warning .9s var(--io),--danger .9s var(--io);
+}
+:root[data-tone="ink"]{--bg:#16150e;--surface:#201e16;--surface-2:#2a2820;--fg:#ece6d8;--fg-soft:#b6ae9e;--muted:#948e81;--hair:rgba(236,230,216,.13);--rule:rgba(236,230,216,.24);--accent:#8fbb9f;--on-accent:#16150e;--warning:#d8a552;--danger:#d5745f;--info:#7fa0b3;--node:#6f6a5c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15.5px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--display);font-weight:500;margin:0;letter-spacing:-.025em;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.mono{font-family:var(--mono)}
+.cap{font:400 12px var(--mono);color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:28px 24px;border-right:1px solid var(--hair);display:flex;flex-direction:column;gap:22px;overflow:auto}
+aside .brand{display:flex;align-items:center;gap:10px;font:500 22px var(--display);text-decoration:none}
+aside nav{display:grid;gap:2px}
+aside nav a{display:flex;align-items:center;min-height:36px;padding:0 10px;border-radius:10px;text-decoration:none;color:var(--fg-soft);font-size:14px}
+aside nav a:hover,aside nav a.on{background:var(--surface);color:var(--fg)}
+.tone{display:flex;padding:4px;border-radius:999px;background:var(--surface);margin-top:auto}
+.tone button{flex:1;min-height:36px;border:0;border-radius:999px;background:transparent;color:var(--fg-soft);font:600 13px var(--body);cursor:pointer}
+.tone button[aria-pressed="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--hair)}aside nav{grid-template-columns:repeat(3,1fr)}}
+main{padding:0 clamp(20px,4vw,64px) 120px;max-width:1280px}
+section{padding-top:clamp(72px,8vw,110px)}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;padding-bottom:28px;border-bottom:1px solid var(--rule);margin-bottom:32px}
+.sh h2{font-size:clamp(34px,4vw,56px);line-height:1}
+.sh p{color:var(--fg-soft);font:400 17px/1.5 var(--display);max-width:52ch}
+@media (max-width:800px){.sh{grid-template-columns:minmax(0,1fr)}}
+.hero{padding-top:clamp(56px,8vw,100px)}
+.hero h1{font-size:clamp(52px,8vw,124px);line-height:.92;letter-spacing:-.05em}
+.hero h1 em{color:var(--warning)}
+.hero p{font:400 clamp(18px,1.6vw,21px)/1.5 var(--display);color:var(--fg-soft);max-width:52ch;margin-top:24px}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chip-l{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule);text-decoration:none;font:500 14px var(--body)}
+.chip-l:hover{box-shadow:inset 0 0 0 1px var(--fg)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1000px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border-radius:20px;padding:22px;display:grid;gap:12px;align-content:start}
+.card.out{background:transparent;box-shadow:inset 0 0 0 1px var(--rule)}
+.card h3{font-size:22px;line-height:1.15}
+.card .d{color:var(--fg-soft);font-size:14.5px}
+.spec{display:flex;justify-content:space-between;gap:12px;font:400 12px var(--mono);color:var(--muted);border-top:1px solid var(--hair);padding-top:10px}
+
+/* journey */
+.journey{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-top:120px}
+.journey svg.jline{position:absolute;left:0;top:0;width:100%;height:120px;overflow:visible}
+.journey svg.jline path{fill:none;stroke:var(--warning);stroke-width:2;stroke-linecap:round}
+.st{border-radius:20px;padding:20px;display:grid;gap:10px;align-content:start;min-height:320px}
+.st.n{background:#16150e;color:#ece6d8}.st.n .q{color:#b6ae9e}.st.n .k{color:#d8a552}.st.n li{border-color:rgba(236,230,216,.13)}
+.st.d{background:var(--surface)}
+.st .k{font:500 12px var(--mono);color:var(--warning)}
+.st h3{font-size:30px}
+.st .q{font:italic 400 17px/1.4 var(--display);color:var(--fg-soft)}
+.st ul{list-style:none;margin:6px 0 0;padding:0;font-size:13.5px}
+.st li{padding:8px 0;border-top:1px solid var(--hair)}
+.st li b{display:block;font:400 11px var(--mono);opacity:.7;font-weight:400}
+@media (max-width:1100px){.journey{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:20px}.journey svg.jline{display:none}}
+@media (max-width:640px){.journey{grid-template-columns:minmax(0,1fr)}}
+
+/* tokens */
+.sw{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--hair)}
+.sw .c{height:84px;display:flex}
+.sw .c span{flex:1}
+.sw .m{padding:12px 14px;display:grid;gap:2px;background:var(--bg)}
+.sw .m b{font:600 14px var(--body)}
+.sw .m span{font:400 11.5px var(--mono);color:var(--muted)}
+.type-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--hair)}
+.type-row .cap{line-height:1.5}
+@media (max-width:700px){.type-row{grid-template-columns:minmax(0,1fr);gap:6px}}
+.space{display:grid;gap:8px}
+.space div{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center}
+.space i{display:block;height:14px;border-radius:4px;background:var(--accent)}
+.radii{display:flex;flex-wrap:wrap;gap:14px}
+.radii div{width:92px;height:92px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--rule);display:grid;place-items:end start;padding:10px;font:400 11px var(--mono);color:var(--muted)}
+.motion{display:grid;gap:10px}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.mrow .track{position:relative;height:28px;border-radius:999px;background:var(--surface)}
+.mrow .ball{position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--warning)}
+.motion.play .ball{animation:slide var(--dur) var(--ez) infinite alternate}
+@keyframes slide{to{left:calc(100% - 24px)}}
+@media (max-width:640px){.mrow{grid-template-columns:minmax(0,1fr)}}
+
+/* web components */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;font:600 15px var(--body);text-decoration:none;transition:transform .6s var(--settle),box-shadow .25s}
+.btn .lbl{transition:transform .6s var(--settle)}
+.btn-main{background:var(--fg);color:var(--bg)}
+.btn-main .dot{width:8px;height:8px;border-radius:50%;background:var(--warning);transition:transform .4s var(--settle)}
+.btn-main:hover .dot{transform:scale(1.8)}
+.btn-ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--rule)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1px var(--fg)}
+.btn-pine{background:var(--accent);color:var(--on-accent);min-height:48px}
+.btn-danger{background:var(--danger);color:#fbf8f1;min-height:48px}
+.stage-box{background:var(--surface);border-radius:22px;padding:28px;display:grid;place-items:center;min-height:260px;position:relative;overflow:hidden}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.ctrl button{min-height:36px;padding:0 14px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px var(--rule);background:var(--bg);color:var(--fg);font:500 13px var(--body);cursor:pointer}
+.ctrl button:hover{box-shadow:inset 0 0 0 1px var(--fg)}
+input[type=range]{width:100%;accent-color:var(--warning)}
+.cq{container-type:inline-size;width:100%}
+.sheet{position:relative;width:100%;background:var(--paper);color:var(--paper-ink);padding:6cqw 6.5cqw;border-radius:1cqw;font:400 3.1cqw/1.55 var(--display);box-shadow:0 26px 40px -24px rgba(0,0,0,.35)}
+.sheet .lh{display:flex;justify-content:space-between;padding-bottom:2.6cqw;border-bottom:.35cqw solid var(--paper-ink);margin-bottom:3.6cqw}
+.sheet .lh b{font:700 6.4cqw/1 var(--body);letter-spacing:-.04em}
+.sheet .lh span{font:400 2.2cqw/1.5 var(--mono);color:var(--paper-muted);text-align:right}
+.sheet .row{display:flex;justify-content:space-between;gap:4cqw;padding:1.6cqw 0;border-bottom:1px dashed rgba(33,30,22,.14);font:400 2.6cqw var(--body)}
+.sheet .row span:first-child{color:var(--paper-muted)}
+.sheet .row span:last-child{font-family:var(--mono)}
+.sheet p{margin:3cqw 0 0;min-height:3.1em}
+.sheet mark{background:none;color:var(--ochre);box-shadow:inset 0 -.5em 0 rgba(131,88,23,.13);font-weight:500}
+.pii{position:relative;white-space:nowrap}
+.pii::after{content:"";position:absolute;inset:-.1em -.3em;background:var(--paper-ink);border-radius:.4cqw;transform-origin:left;transform:scaleX(var(--b,0));transition:transform .7s var(--settle) var(--dl,0s)}
+.red-on .pii{--b:1}
+.decoding{color:var(--paper-muted)}
+.lensdemo{position:relative;width:min(420px,100%)}
+.lensdemo .sheet.en{position:absolute;inset:0;background:#e7ede3;color:#1f3528;clip-path:circle(22cqw at var(--lx,50%) var(--ly,55%));box-shadow:none}
+.lensdemo .ring{position:absolute;left:var(--lx,50%);top:var(--ly,55%);width:44cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--pine);pointer-events:none}
+.lensdemo{container-type:inline-size;cursor:crosshair}
+.xchip{display:inline-grid;gap:2px;padding:11px 16px 12px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--hair),0 20px 40px -24px rgba(0,0,0,.4);min-width:190px}
+.stage-box .xchip{background:var(--bg)}
+.xchip b{font:500 16px var(--mono)}
+.xchip span{font:500 12.5px var(--body);color:var(--fg-soft)}
+.xchip.w b{color:var(--warning)}.xchip.a b{color:var(--accent)}
+.note{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 16px;border-radius:20px;background:var(--bg);box-shadow:0 0 0 1px var(--hair);width:min(420px,100%)}
+.note .ic{width:40px;height:40px;border-radius:11px;background:var(--surface);display:grid;place-items:center}
+.note b{display:block;font:600 14.5px var(--body)}
+.note p{font-size:14px;color:var(--fg-soft)}
+.note time{font:400 11.5px var(--mono);color:var(--muted)}
+.note.done{box-shadow:0 0 0 1.5px var(--accent)}
+.dial{position:relative;width:240px;aspect-ratio:1}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .trk{stroke:var(--hair);stroke-width:2;fill:none}
+.dial .val{stroke:var(--warning);stroke-width:5;stroke-linecap:round;fill:none;transition:stroke-dashoffset .4s var(--settle)}
+.dial .mid{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
+.dial .num{font:500 88px/1 var(--mono);letter-spacing:-.07em}
+.dial .unit{font:500 13px var(--body);color:var(--fg-soft)}
+.tcard{background:var(--paper);color:var(--paper-ink);border-radius:18px;padding:18px 20px;display:grid;gap:8px;min-height:170px;align-content:start;box-shadow:0 0 0 1px rgba(33,30,22,.08),0 22px 40px -30px rgba(33,30,22,.35);transform:rotate(-.9deg);transition:transform .6s var(--settle)}
+.tcard:hover{transform:rotate(0) translateY(-6px)}
+.tcard .o{font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--paper-muted)}
+.tcard .w{font:500 19px/1.22 var(--display)}
+.tcard .c{font:400 11px var(--mono);color:var(--paper-muted)}
+.tcard .s{margin-top:auto;font:600 11.5px var(--body);color:var(--pine)}
+.tcard.now{box-shadow:0 0 0 2px var(--ochre)}.tcard.now .s{color:var(--ochre)}
+.term{display:inline-flex;align-items:baseline;gap:12px;padding:14px 22px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule);transition:background .25s}
+.term i{font:italic 400 30px/1 var(--display)}
+.term span{font:400 13px var(--mono);color:var(--muted);transition:color .25s}
+.term:hover{background:var(--surface)}.term:hover span{color:var(--warning)}
+
+/* app components */
+.badge{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:6px;font:600 10.5px var(--body);letter-spacing:.11em;text-transform:uppercase}
+.b-accent{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.b-warning{color:var(--warning);box-shadow:inset 0 0 0 1px var(--warning)}
+.b-danger{color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.b-info{color:var(--info);box-shadow:inset 0 0 0 1px var(--info)}
+.b-neutral{color:var(--muted);box-shadow:inset 0 0 0 1px var(--rule)}
+.b-solid{background:var(--accent);color:var(--on-accent)}
+.tabbar{display:flex;align-items:center;gap:4px;padding:10px;border-radius:999px;background:var(--bg);box-shadow:0 0 0 1px var(--hair),0 16px 30px -20px rgba(0,0,0,.4);width:min(390px,100%)}
+.tabbar span{flex:1;text-align:center;font:600 10px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tabbar span.on{color:var(--fg)}
+.tabbar b{padding:10px 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 10px var(--body);letter-spacing:.14em}
+.toast{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--fg);color:var(--bg);font:500 14px var(--body)}
+.progress{display:flex;gap:6px;width:min(340px,100%)}
+.progress span{flex:1;height:3px;border-radius:2px;background:var(--rule);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--fg);transform-origin:left;animation:fill 2.4s var(--io) infinite}
+.progress span:nth-child(2) i{animation-delay:.8s}.progress span:nth-child(3) i{animation-delay:1.6s}
+@keyframes fill{0%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
+.rows{width:min(390px,100%)}
+.rows .h{display:flex;justify-content:space-between;font:600 10.5px var(--body);letter-spacing:.14em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.rows .h span{color:var(--muted)}
+.rows .r{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.rows .t{font:500 16px var(--display)}.rows .m{font:400 10.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.rows .dd{text-align:right;font:500 12px var(--mono)}.rows .n{font:600 10px var(--body);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.bsheet{width:min(390px,100%);border-radius:24px 24px 0 0;background:var(--bg);box-shadow:0 0 0 1px var(--hair),0 -20px 40px -30px rgba(0,0,0,.3);padding:12px 20px 22px}
+.bsheet .grab{width:40px;height:4px;border-radius:2px;background:var(--rule);margin:0 auto 14px}
+.bsheet .a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--hair);font:500 15px var(--body)}
+.bsheet .a:last-child{border:0;color:var(--danger)}
+.empty{text-align:center;display:grid;gap:8px;justify-items:center;max-width:300px}
+.empty h4{font-size:22px}.empty p{color:var(--fg-soft);font:400 15px/1.5 var(--display)}
+
+/* screens */
+.flow{display:grid;gap:40px}
+.stage-row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.stage-row .lab h3{font-size:26px}.stage-row .lab p{color:var(--fg-soft);font:400 15px/1.5 var(--display);margin-top:6px}
+.stage-row .lab .k{font:500 12px var(--mono);color:var(--warning)}
+.phones{display:flex;gap:18px;overflow-x:auto;padding:6px 4px 16px;scroll-snap-type:x mandatory}
+.ph{flex:none;width:200px;scroll-snap-align:start;display:grid;gap:8px}
+.ph .f{border-radius:28px;filter:drop-shadow(0 24px 30px rgba(0,0,0,.22))}
+.ph img{display:block;width:100%;border-radius:25px}
+.ph span{font:400 12px var(--mono);color:var(--muted);padding-left:6px}
+@media (max-width:800px){.stage-row{grid-template-columns:minmax(0,1fr)}}
+video{display:block;width:100%;border-radius:18px;background:#000}
+.voice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--rule)}
+.voice div{padding:16px 0;border-bottom:1px solid var(--hair);font:400 17px/1.45 var(--display)}
+.voice div:nth-child(odd){padding-right:24px;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--rule)}
+.voice .hd{font:400 12px var(--mono)!important;text-decoration:none!important;color:var(--muted)!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 140 140" fill="none" aria-hidden="true"><circle cx="70" cy="70" r="56" stroke="var(--accent)" stroke-width="6"/><circle cx="70" cy="70" r="43" stroke="var(--node)" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="70" cy="26" r="11" fill="var(--accent)"/><circle cx="108" cy="92" r="11" fill="var(--warning)"/><circle cx="32" cy="92" r="11" fill="var(--danger)"/></svg>Opas Atlas</a>
+  <nav aria-label="Atlas">
+    <a href="#journey">The journey</a>
+    <a href="#colour">Colour</a>
+    <a href="#type">Type</a>
+    <a href="#space">Space & shape</a>
+    <a href="#motion">Motion</a>
+    <a href="#brand">Brand</a>
+    <a href="#web">Web components</a>
+    <a href="#app">App components</a>
+    <a href="#screens">App screens</a>
+    <a href="#film">Film</a>
+    <a href="#voice">Voice</a>
+  </nav>
+  <div class="tone" role="group" aria-label="Tone"><button type="button" data-tone="paper" aria-pressed="true">Paper</button><button type="button" data-tone="ink" aria-pressed="false">Ink</button></div>
+  <p class="cap">Source: opas-mobile/src/lib/tokens.ts · DESIGN.md</p>
+</aside>
+<main>
+
+<section class="hero">
+  <h1>Everything Opas is made of, <em>in one place.</em></h1>
+  <p>The tokens, the components, the motion, every app screen and the rules that hold them together. Switch between Paper and Ink at the bottom of the sidebar. Everything here is live: hover it, drag it, press it.</p>
+  <div class="links"><a class="chip-l" href="/">The website →</a><a class="chip-l" href="#film">The teaser →</a><a class="chip-l" href="https://github.com/GCremez/opas-monorepo/blob/main/DESIGN.md">DESIGN.md →</a></div>
+</section>
+
+<!-- ═════════ Journey ═════════ -->
+<section id="journey">
+  <div class="sh"><h2>The journey is the design.</h2><p>Every screen and every scroll section serves one of five feelings. Pick the feeling first, then the tone, the motion and the words follow.</p></div>
+  <div class="journey" id="jwrap">
+    <svg class="jline" id="jline" aria-hidden="true"><path id="jpath"/></svg>
+    <div class="st n"><span class="k">1 · Ink</span><h3>Dread</h3><p class="q">“I can't read this, and there's a date in it.”</p><ul><li><b>Design</b>Night tone, dense Finnish, the thread as a tangle</li><li><b>Site</b>Hero, manifesto</li><li><b>App</b>Launch, onboarding slide 1</li></ul></div>
+    <div class="st n"><span class="k">2 · Ink</span><h3>Safety</h3><p class="q">“Nobody sees my henkilötunnus.”</p><ul><li><b>Design</b>Ink bars sweep over personal details first</li><li><b>Site</b>Read scene, step 1</li><li><b>App</b>Scan, AI consent</li></ul></div>
+    <div class="st d"><span class="k">3 · the light comes on</span><h3>Clarity</h3><p class="q">“Oh. That's all it says.”</p><ul><li><b>Design</b>Decode into plain English, Ink → Paper</li><li><b>Site</b>Read scene, steps 2–4</li><li><b>App</b>Scan result, document summary</li></ul></div>
+    <div class="st d"><span class="k">4 · Paper</span><h3>Control</h3><p class="q">“I know what to do, and by when.”</p><ul><li><b>Design</b>Chips lift off, the dial counts down to ✓</li><li><b>Site</b>Countdown</li><li><b>App</b>Dates, Alerts, reminders</li></ul></div>
+    <div class="st d"><span class="k">5 · Paper</span><h3>Calm</h3><p class="q">“I've got this. The next one too.”</p><ul><li><b>Design</b>The thread straightens, ends at the pin</li><li><b>Site</b>Year, words, join</li><li><b>App</b>Record, files, search</li></ul></div>
+  </div>
+</section>
+
+<!-- ═════════ Colour ═════════ -->
+<section id="colour">
+  <div class="sh"><h2>Colour.</h2><p>Two tones, the same roles. Ochre means time, pine means fine, brick means now. Each swatch shows Paper on the left and Ink on the right.</p></div>
+  <div class="grid g4" id="swatches"></div>
+</section>
+
+<!-- ═════════ Type ═════════ -->
+<section id="type">
+  <div class="sh"><h2>Three voices.</h2><p>Newsreader is the human voice. Instrument Sans is the interface. JetBrains Mono is for facts.</p></div>
+  <div class="type-row"><span class="cap">Hero · Newsreader 500<br>clamp(50px, 7.4vw, 118px) / .94</span><span style="font:500 clamp(44px,6vw,92px)/.94 var(--display);letter-spacing:-.045em">Stop dreading the <em style="color:var(--warning)">white envelope.</em></span></div>
+  <div class="type-row"><span class="cap">Section · Newsreader 500<br>clamp(38px, 5vw, 76px)</span><span style="font:500 clamp(34px,4vw,60px)/1 var(--display);letter-spacing:-.03em">You can stop <em style="color:var(--accent)">carrying it.</em></span></div>
+  <div class="type-row"><span class="cap">Prose · Newsreader 400<br>16–21px / 1.5</span><span style="font:400 20px/1.5 var(--display);color:var(--fg-soft)">Good news. Kela approved your housing allowance from 1 April 2026. One thing to do: send a payslip by 30 November.</span></div>
+  <div class="type-row"><span class="cap">Finnish term · Newsreader italic</span><span style="font:italic 400 36px var(--display)" lang="fi">viimeistään <span style="font:400 14px var(--mono);font-style:normal;color:var(--muted)">no later than</span></span></div>
+  <div class="type-row"><span class="cap">Interface · Instrument Sans<br>15px 400 · 15px 600</span><span style="font:400 15.5px var(--body)">Join the waitlist · Scan a letter · <b style="font-weight:600">Create free account</b></span></div>
+  <div class="type-row"><span class="cap">App label · Instrument 600<br>10.5px uppercase .18em</span><span style="font:600 10.5px var(--body);letter-spacing:.18em;text-transform:uppercase">Needs you · Your documents</span></div>
+  <div class="type-row"><span class="cap">Data · JetBrains Mono 500</span><span style="font:500 20px var(--mono)">€387.20 · 30 Nov · RF39 1839 · OLE/2027/118204</span></div>
+</section>
+
+<!-- ═════════ Space ═════════ -->
+<section id="space">
+  <div class="sh"><h2>Space and shape.</h2><p>A 4-based spacing scale and five radii. Cards are 18, sheets 24, buttons and the tab bar are pills.</p></div>
+  <div class="grid g2">
+    <div class="card out"><h3>Spacing</h3><div class="space" id="spaceScale"></div></div>
+    <div class="card out"><h3>Radius</h3><div class="radii"><div style="border-radius:8px">sm 8</div><div style="border-radius:12px">md 12</div><div style="border-radius:18px">lg 18</div><div style="border-radius:24px">xl 24</div><div style="border-radius:999px;place-items:center">pill</div></div>
+      <h3 style="margin-top:12px">Touch</h3><p class="d">Every target is at least 44 × 44. Web primary buttons are 52 tall.</p></div>
+  </div>
+</section>
+
+<!-- ═════════ Motion ═════════ -->
+<section id="motion">
+  <div class="sh"><h2>Motion that means something.</h2><p>Each movement stands for something the product does. Hover the rows to play them. Everything has a reduced-motion version that shows the end state.</p></div>
+  <div class="motion" id="mot">
+    <div class="mrow" style="--dur:150ms;--ez:cubic-bezier(.4,0,.2,1)"><span><b>fast</b> · 150ms</span><div class="track"><i class="ball"></i></div><span class="cap">hover, press</span></div>
+    <div class="mrow" style="--dur:250ms;--ez:cubic-bezier(.4,0,.2,1)"><span><b>normal</b> · 250ms</span><div class="track"><i class="ball"></i></div><span class="cap">state change</span></div>
+    <div class="mrow" style="--dur:400ms;--ez:cubic-bezier(.22,1,.36,1)"><span><b>slow</b> · 400ms</span><div class="track"><i class="ball"></i></div><span class="cap">app screens</span></div>
+    <div class="mrow" style="--dur:1000ms;--ez:cubic-bezier(.22,1,.36,1)"><span><b>reveal</b> · 1000ms settle</span><div class="track"><i class="ball"></i></div><span class="cap">words rising</span></div>
+    <div class="mrow" style="--dur:1100ms;--ez:cubic-bezier(.65,0,.35,1)"><span><b>tone</b> · 1100ms in-out</span><div class="track"><i class="ball"></i></div><span class="cap">Ink ↔ Paper</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:28px">
+    <div class="card"><h3>Redact = safety</h3><p class="d">Ink bars sweep left to right over each personal detail, staggered 35ms.</p></div>
+    <div class="card"><h3>Decode = clarity</h3><p class="d">Finnish scrambles into English as you scroll. The reader controls the speed.</p></div>
+    <div class="card"><h3>Lift = control</h3><p class="d">Dates and amounts fly off the page into chips, then settle like sticky notes.</p></div>
+    <div class="card"><h3>Count = relief</h3><p class="d">The odometer rolls down, the arc empties, then a check mark draws itself.</p></div>
+    <div class="card"><h3>Thread = guidance</h3><p class="d">One line, drawn by scroll, from tangle to straight path to the pin.</p></div>
+    <div class="card"><h3>Light = understanding</h3><p class="d">The page cross-fades from Ink to Paper the moment the letter makes sense.</p></div>
+  </div>
+</section>
+
+<!-- ═════════ Brand ═════════ -->
+<section id="brand">
+  <div class="sh"><h2>The mark.</h2><p>A compass ring with a route on it: the start node, the pine waypoint and the ochre destination. The lens and the thread on the website are built from it.</p></div>
+  <div class="grid g3">
+    <div class="card" style="background:#f2ede2;color:#211e16;place-items:center;min-height:240px"><svg width="120" height="120" viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="56" stroke="#35503f" stroke-width="3"/><circle cx="70" cy="70" r="43" stroke="#cdbfa6" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="70" cy="26" r="9" fill="#35503f"/><circle cx="108" cy="92" r="9" fill="#835817"/><circle cx="32" cy="92" r="9" fill="#9c3a2c"/></svg><span class="cap" style="color:#666054">On Paper</span></div>
+    <div class="card" style="background:#16150e;color:#ece6d8;place-items:center;min-height:240px"><svg width="120" height="120" viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="56" stroke="#8fbb9f" stroke-width="3"/><circle cx="70" cy="70" r="43" stroke="#6f6a5c" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="70" cy="26" r="9" fill="#8fbb9f"/><circle cx="108" cy="92" r="9" fill="#d8a552"/><circle cx="32" cy="92" r="9" fill="#d5745f"/></svg><span class="cap" style="color:#948e81">On Ink</span></div>
+    <div class="card" style="place-items:center;min-height:240px;text-align:center"><span style="font:500 84px/.9 var(--display);letter-spacing:-.06em">opas<span style="color:var(--warning)">.</span></span><p style="font:400 16px/1.5 var(--display);color:var(--fg-soft)"><i>opas</i> · noun, Finnish. A guide. Someone who knows the way, and walks it with you.</p></div>
+  </div>
+</section>
+
+<!-- ═════════ Web components ═════════ -->
+<section id="web">
+  <div class="sh"><h2>Website components.</h2><p>The pieces getopas.app is built from, working.</p></div>
+  <div class="grid g2">
+    <div class="card"><h3>Buttons</h3><div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-main" data-magnet href="#web"><span class="dot"></span><span class="lbl">Join the waitlist</span></a><a class="btn btn-ghost" data-magnet href="#web"><span class="lbl">Watch the teaser</span></a></div><div class="spec"><span>.btn-main · .btn-ghost · magnetic</span><span>52px</span></div></div>
+    <div class="card"><h3>Translation lens</h3><div class="lensdemo" id="lensdemo"><div class="sheet"><div class="lh"><b>Kela</b><span>14.3.2026<br>Sivu 1 (2)</span></div><p lang="fi">Kela on myöntänyt sinulle yleistä asumistukea 1.4.2026 alkaen.</p><p lang="fi">Lähetä palkkatodistus viimeistään 30.11.2026.</p></div><div class="sheet en" aria-hidden="true"><div class="lh"><b>Kela</b><span>14 Mar 2026<br>Page 1 of 2</span></div><p>Kela approved your housing allowance from <mark>1 April 2026</mark>.</p><p>Send a payslip by <mark>30 November</mark>.</p></div><span class="ring"></span></div><div class="spec"><span>clip-path circle · lerp .11 · idle drift</span><span>move it</span></div></div>
+    <div class="card"><h3>Redaction</h3><div class="cq"><div class="sheet" id="redsheet"><div class="row"><span>Nimi</span><span><span class="pii" style="--dl:0s">Priya Raman</span></span></div><div class="row"><span>Henkilötunnus</span><span><span class="pii" style="--dl:.08s">150591-931T</span></span></div><div class="row"><span>Tili</span><span><span class="pii" style="--dl:.16s">FI21 1234 5600 0007 85</span></span></div></div></div><div class="ctrl"><button type="button" id="redBtn">Hide personal details</button></div><div class="spec"><span>.pii::after scaleX(--b)</span><span>stagger 35–80ms</span></div></div>
+    <div class="card"><h3>Decode</h3><div class="cq"><div class="sheet"><p id="decP" lang="fi">Ilmoita Kelaan tulojesi muutokset ja lähetä palkkatodistus viimeistään 30.11.2026.</p></div></div><div class="ctrl"><button type="button" id="decBtn">Explain it</button></div><div class="spec"><span>scramble · 3-char front</span><span>scroll-scrubbed on the site</span></div></div>
+    <div class="card"><h3>Extracted chips</h3><div style="display:flex;flex-wrap:wrap;gap:10px"><span class="xchip a" style="transform:rotate(-2deg)"><b>€387.20</b><span>a month, from April</span></span><span class="xchip w" style="transform:rotate(1.5deg)"><b>30 Nov</b><span>send a payslip to Kela</span></span><span class="xchip"><b>30 days</b><span>to ask for a correction</span></span></div><div class="spec"><span>ochre = time · pine = fine</span><span>radius 14</span></div></div>
+    <div class="card"><h3>Countdown dial</h3><div style="display:grid;place-items:center;gap:14px"><div class="dial"><svg viewBox="0 0 200 200"><circle class="trk" cx="100" cy="100" r="86"/><circle class="val" id="dv" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="0"/></svg><div class="mid"><span class="num" id="dn">30</span><span class="unit">days until <b style="color:var(--warning)">30 Nov</b></span></div></div><input type="range" min="0" max="30" value="30" id="dr" aria-label="Days left"></div><div class="spec"><span>odometer · arc · ✓ at zero</span><span>drag</span></div></div>
+    <div class="card"><h3>Notification</h3><div style="display:grid;gap:10px"><div class="note"><span class="ic"><svg width="22" height="22" viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="52" stroke="var(--accent)" stroke-width="11"/><circle cx="70" cy="22" r="14" fill="var(--accent)"/></svg></span><div><b>A week to go</b><p>Send your payslip to Kela.</p></div><time>23 Nov</time></div><div class="note done"><span class="ic"><svg width="22" height="22" viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="52" stroke="var(--accent)" stroke-width="11"/><circle cx="70" cy="22" r="14" fill="var(--accent)"/></svg></span><div><b>Done</b><p>Payslip sent. Filed under Kela.</p></div><time>29 Nov</time></div></div><div class="spec"><span>stack: −74px · −4% · fade</span><span>done = pine ring</span></div></div>
+    <div class="card"><h3>Timeline cards</h3><div class="grid g2"><div class="tcard"><span class="o">Migri</span><span class="w">Permit extended to June 2029.</span><span class="c">Permit · OLE/2027/118204</span><span class="s">Reminder set for 2029</span></div><div class="tcard now" style="transform:rotate(.9deg)"><span class="o">Verohallinto</span><span class="w">Pay €248 back tax by 15 August.</span><span class="c">Tax 2026</span><span class="s">Due in 12 days</span></div></div><div class="spec"><span>paper object · ±0.9°</span><span>hover lifts</span></div></div>
+    <div class="card"><h3>Term pill</h3><div style="display:flex;flex-wrap:wrap;gap:10px"><span class="term"><i lang="fi">jäännösvero</i><span>tax you still owe</span></span><span class="term"><i lang="fi">eräpäivä</i><span>due date</span></span></div><div class="spec"><span>marquee · velocity skew</span><span>hover</span></div></div>
+  </div>
+</section>
+
+<!-- ═════════ App components ═════════ -->
+<section id="app">
+  <div class="sh"><h2>App components.</h2><p>HTML versions of the React Native components in opas-mobile/src/components. Same tokens, same behaviour.</p></div>
+  <div class="grid g2">
+    <div class="card"><h3>Badge</h3><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="badge b-solid">Approved</span><span class="badge b-accent">Done</span><span class="badge b-warning">Action needed</span><span class="badge b-danger">Urgent</span><span class="badge b-info">Info</span><span class="badge b-neutral">Filed</span></div><div class="spec"><span>ui/Badge.tsx</span><span>label 10.5 · .11em</span></div></div>
+    <div class="card"><h3>Buttons</h3><div style="display:flex;flex-wrap:wrap;gap:10px"><span class="btn btn-pine">Looks right, save to record</span><span class="btn btn-ghost" style="min-height:48px">Edit details</span><span class="btn btn-danger">Delete</span></div><div class="spec"><span>ui/Button.tsx · primary · ghost · danger</span><span>48</span></div></div>
+    <div class="card"><h3>Tab bar</h3><div class="tabbar"><span class="on">Record</span><span>Files</span><b>SCAN</b><span>Alerts</span><span>You</span></div><div class="spec"><span>BottomTabBar.tsx · floating pill</span><span>scan always reachable</span></div></div>
+    <div class="card"><h3>Onboarding progress</h3><div class="progress"><span><i></i></span><span><i></i></span><span><i></i></span></div><div class="spec"><span>OnboardingFlow.tsx · ProgressSegment</span><span>3 slides</span></div></div>
+    <div class="card"><h3>Needs you</h3><div class="rows"><div class="h"><b>Needs you</b><span>See all</span></div><div class="r"><div><div class="t">Extend residence permit</div><div class="m">Migri · apply online</div></div><div><div class="dd" style="color:var(--danger)">30 Jun</div><div class="n" style="color:var(--danger)">9 days left</div></div></div><div class="r"><div><div class="t">Report income change</div><div class="m">Kela · housing benefit</div></div><div><div class="dd" style="color:var(--warning)">14 Jul</div><div class="n" style="color:var(--warning)">23 days</div></div></div></div><div class="spec"><span>Home · Alerts rows</span><span>serif title · mono date</span></div></div>
+    <div class="card"><h3>Bottom sheet</h3><div class="bsheet"><div class="grab"></div><div class="a">Share</div><div class="a">Export as PDF</div><div class="a">Archive</div><div class="a">Delete letter</div></div><div class="spec"><span>ui/BottomSheet.tsx</span><span>radius 24 top</span></div></div>
+    <div class="card"><h3>Toast</h3><div><span class="toast">Saved to your record</span></div><div class="spec"><span>ToastProvider · centred pill, no icon</span><span>2.4s</span></div></div>
+    <div class="card"><h3>Empty state</h3><div class="empty"><svg width="56" height="56" viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="56" stroke="var(--rule)" stroke-width="4"/><circle cx="70" cy="70" r="43" stroke="var(--node)" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="70" cy="26" r="9" fill="var(--node)"/></svg><h4>Your record is empty.</h4><p>Scan your first letter. It takes about ten seconds.</p></div><div class="spec"><span>ui/EmptyState.tsx · motion/EmptyRecord</span><span>one action</span></div></div>
+  </div>
+</section>
+
+<!-- ═════════ Screens ═════════ -->
+<section id="screens">
+  <div class="sh"><h2>The app, along the journey.</h2><p>Real screens from the current build, grouped by the feeling each one is there to change. Scroll each row sideways.</p></div>
+  <div class="flow">
+    <div class="stage-row"><div class="lab"><span class="k">1 · Dread → hope</span><h3>Arrive</h3><p>First impression. Calm, one idea per slide, no account wall before value.</p></div><div class="phones"><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/launch.png" alt="Launch screen" loading="lazy"></div><span>launch</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/onboarding.png" alt="Onboarding" loading="lazy"></div><span>onboarding</span></figure></div></div>
+    <div class="stage-row"><div class="lab"><span class="k">2 · Safety</span><h3>Scan</h3><p>Point, capture, check. Personal details are masked before anything is read.</p></div><div class="phones"><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/scan.png" alt="Scan" loading="lazy"></div><span>scan</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/scan-result.png" alt="Scan result" loading="lazy"></div><span>scan-result</span></figure></div></div>
+    <div class="stage-row"><div class="lab"><span class="k">3 · Clarity</span><h3>Understand</h3><p>The letter in plain English, the original one tap away, questions answered in context.</p></div><div class="phones"><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/document.png" alt="Document summary" loading="lazy"></div><span>document</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/ask-opas.png" alt="Ask Opas" loading="lazy"></div><span>ask-opas</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/draft-reply.png" alt="Draft reply" loading="lazy"></div><span>draft-reply</span></figure></div></div>
+    <div class="stage-row"><div class="lab"><span class="k">4 · Control</span><h3>Act</h3><p>Every date and action out of the letter, ranked by what needs you first.</p></div><div class="phones"><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/document-dates.png" alt="Document dates" loading="lazy"></div><span>document-dates</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/alerts.png" alt="Alerts" loading="lazy"></div><span>alerts</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/home.png" alt="Home" loading="lazy"></div><span>home</span></figure></div></div>
+    <div class="stage-row"><div class="lab"><span class="k">5 · Calm</span><h3>Keep</h3><p>A record that makes the next letter easy. Files by authority, search, your account.</p></div><div class="phones"><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/folders.png" alt="Files" loading="lazy"></div><span>folders</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/search.png" alt="Search" loading="lazy"></div><span>search</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/home-dark.png" alt="Home in Ink" loading="lazy"></div><span>home · ink</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/profile.png" alt="Profile" loading="lazy"></div><span>profile</span></figure><figure class="ph" style="margin:0"><div class="f"><img src="../screenshots/premium.png" alt="Premium" loading="lazy"></div><span>premium</span></figure></div></div>
+  </div>
+</section>
+
+<!-- ═════════ Film ═════════ -->
+<section id="film">
+  <div class="sh"><h2>The teaser.</h2><p>23 seconds: the envelope, the dread, the light coming on, the real onboarding, the privacy moment, the waitlist. Source: marketing/teaser/teaser.html.</p></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:start">
+    <div><video src="../media/opas-teaser-square.mp4" poster="../media/opas-teaser-square.jpg" controls muted playsinline loop preload="metadata"></video><p class="cap" style="margin-top:8px">1:1 · 1080 × 1080 · site, feeds, LinkedIn</p></div>
+    <div><video src="../media/opas-teaser-vertical.mp4" poster="../media/opas-teaser-vertical.jpg" controls muted playsinline loop preload="metadata"></video><p class="cap" style="margin-top:8px">9:16 · 1080 × 1920 · Reels, TikTok, Shorts</p></div>
+  </div>
+</section>
+
+<!-- ═════════ Voice ═════════ -->
+<section id="voice">
+  <div class="sh"><h2>How Opas talks.</h2><p>Plain, short, action first. Never explain bureaucracy with bureaucracy. Never promise what a guide can't.</p></div>
+  <div class="voice">
+    <div class="hd">Not this</div><div class="hd">This</div>
+    <div>Leverage AI to streamline your administrative correspondence.</div><div>Understand every official letter.</div>
+    <div>Your residual tax liability requires remittance.</div><div>You owe €248 more tax. Pay it by 15 August.</div>
+    <div>Our secure, privacy-first platform protects your PII.</div><div>Your name and henkilötunnus are hidden before the AI reads a word.</div>
+    <div>Never worry about deadlines again!</div><div>Reminders 7 days, 3 days and 1 day before.</div>
+    <div>Trusted by thousands of expats.</div><div>Free while we test. Beta testers hear about Premium first.</div>
+    <div>Get legal certainty about your Kela decision.</div><div>Opas explains letters. It doesn't give legal advice.</div>
+  </div>
+</section>
+</main>
+</div>
+<script>
+(function(){
+var D=document,H=D.documentElement;
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(s){return D.querySelector(s)}function $$(s){return Array.prototype.slice.call(D.querySelectorAll(s))}
+/* tone */
+$$('.tone button').forEach(function(b){b.addEventListener('click',function(){H.setAttribute('data-tone',b.dataset.tone);$$('.tone button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});drawJourney()})});
+/* swatches */
+var SW=[['bg','#f2ede2','#16150e','Page'],['surface','#eae3d3','#201e16','Cards, chips'],['surface-2','#e3dbc8','#2a2820','Inset, inputs'],['fg','#211e16','#ece6d8','Text, main button'],['fg-soft','#4c473c','#b6ae9e','Body copy'],['muted','#666054','#948e81','Labels (AA)'],['accent · pine','#35503f','#8fbb9f','Fine, done, approved'],['warning · ochre','#835817','#d8a552','Time, deadlines, thread'],['danger · brick','#9c3a2c','#d5745f','Urgent, destructive'],['info · slate','#42606f','#7fa0b3','Neutral emphasis'],['node','#cdbfa6','#6f6a5c','Start point, disabled'],['paper · letter','#fbf8f1','#fbf8f1','Physical letters']];
+$('#swatches').innerHTML=SW.map(function(s){return '<div class="sw"><div class="c"><span style="background:'+s[1]+'"></span><span style="background:'+s[2]+'"></span></div><div class="m"><b>'+s[0]+'</b><span>'+s[1]+' · '+s[2]+'</span><span>'+s[3]+'</span></div></div>'}).join('');
+$('#spaceScale').innerHTML=[4,8,12,16,20,24,32,40,48,64,80].map(function(v){return '<div><span class="cap">'+v+'</span><i style="width:'+v*3+'px"></i></div>'}).join('');
+/* motion rows play on hover */
+var mot=$('#mot');mot.addEventListener('mouseenter',function(){mot.classList.add('play')});mot.addEventListener('mouseleave',function(){mot.classList.remove('play')});
+if(!matchMedia('(pointer:fine)').matches&&!reduce)mot.classList.add('play');
+/* journey thread */
+function drawJourney(){
+  var w=$('#jwrap'),svg=$('#jline'),p=$('#jpath');if(!w||getComputedStyle(svg).display==='none')return;
+  var W=w.clientWidth;svg.setAttribute('viewBox','0 0 '+W+' 120');
+  var seed=3;function r(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  var pts=[[8,60]],cx=W*.1,cy=58;for(var k=0;k<14;k++){var a=k*2.3+r()*.6,rr=10+r()*34;pts.push([cx+Math.cos(a)*rr*1.4,cy+Math.sin(a)*rr*.9])}
+  pts.push([W*.3,70],[W*.45,52],[W*.6,62],[W*.8,60],[W-12,60]);
+  var d='M'+pts[0].join(' ');for(var i=0;i<pts.length-1;i++){var p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+='C'+[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]].map(function(n){return n.toFixed(1)}).join(' ')}
+  p.setAttribute('d',d);var L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=reduce?0:L;
+  if(!reduce){p.getBoundingClientRect();p.style.transition='stroke-dashoffset 2.6s cubic-bezier(.65,0,.35,1)';new IntersectionObserver(function(es,o){if(es[0].isIntersecting){p.style.strokeDashoffset=0;o.disconnect()}}).observe(w)}
+}
+drawJourney();addEventListener('resize',drawJourney);
+/* lens */
+var ld=$('#lensdemo'),lx=.5,ly=.55,tx=.5,ty=.55,hov=false;
+ld.addEventListener('pointermove',function(e){var r=ld.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;hov=true});
+ld.addEventListener('pointerleave',function(){hov=false});
+(function f(t){if(!hov&&!reduce){tx=.5+.28*Math.sin(t/2400);ty=.55+.22*Math.sin(t/1800+1)}lx+=(tx-lx)*.11;ly+=(ty-ly)*.11;ld.style.setProperty('--lx',(lx*100)+'%');ld.style.setProperty('--ly',(ly*100)+'%');requestAnimationFrame(f)})(0);
+/* redaction */
+$('#redBtn').addEventListener('click',function(){var on=$('#redsheet').classList.toggle('red-on');this.textContent=on?'Show them again':'Hide personal details'});
+/* decode */
+var FI='Ilmoita Kelaan tulojesi muutokset ja lähetä palkkatodistus viimeistään 30.11.2026.',EN='Tell Kela if your income changes, and send a payslip by <mark>30 November</mark>.',ENT=EN.replace(/<[^>]+>/g,''),SC='abcdefghijklmnoprstuvyäö',dp=$('#decP'),busy=false,isEn=false;
+$('#decBtn').addEventListener('click',function(){
+  if(busy)return;var btn=this;
+  if(isEn){dp.textContent=FI;dp.lang='fi';isEn=false;btn.textContent='Explain it';return}
+  if(reduce){dp.innerHTML=EN;dp.lang='en';isEn=true;btn.textContent='Show the Finnish';return}
+  busy=true;var t0=performance.now();
+  (function step(t){var q=Math.min(1,(t-t0)/1100),n=Math.floor(q*ENT.length),L=Math.round(FI.length+(ENT.length-FI.length)*q),o=ENT.slice(0,n);for(var j=0;j<3&&n+j<L;j++)o+=SC[(Math.random()*SC.length)|0];o+=FI.slice(n+3,L);
+    if(q<1){dp.textContent=o;dp.className='decoding';requestAnimationFrame(step)}else{dp.innerHTML=EN;dp.className='';dp.lang='en';isEn=true;busy=false;btn.textContent='Show the Finnish'}})(t0);
+});
+/* dial */
+var dr=$('#dr'),dn=$('#dn'),dv=$('#dv');function dial(){var v=+dr.value;dn.textContent=v===0?'✓':String(v).padStart(2,'0');dn.style.color=v===0?'var(--accent)':'';dv.style.strokeDashoffset=540.35*(1-v/30)}dr.addEventListener('input',dial);dial();
+/* magnetic */
+if(matchMedia('(pointer:fine)').matches&&!reduce)$$('[data-magnet]').forEach(function(b){var l=b.querySelector('.lbl');b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;b.style.transform='translate('+x*.22+'px,'+y*.34+'px)';l.style.transform='translate('+x*.08+'px,'+y*.1+'px)'});b.addEventListener('pointerleave',function(){b.style.transform='';l.style.transform=''})});
+/* nav highlight */
+var links=$$('aside nav a');
+var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-40% 0px -55% 0px'});$$('main section[id]').forEach(function(s){obs.observe(s)});
+})();
+</script>
+</body>
+</html>

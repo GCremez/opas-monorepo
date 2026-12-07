@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opas teaser · composition</title>
+<!--
+  The Opas onboarding teaser, as a deterministic composition.
+  Every frame is a pure function of time: window.render(t) with t in seconds (0 … DURATION).
+  Open it in a browser to watch it play live. render.js steps through it frame by frame
+  and ffmpeg encodes the frames. Formats: ?f=tall (1080×1920, Reels/TikTok/Shorts) and
+  ?f=square (1080×1080, site + feeds). Add &t=12.5 to freeze on one moment.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16150e;--ink2:#201e16;--ink3:#2a2820;--ecru:#ece6d8;--ecru2:#b6ae9e;--ecru3:#948e81;--paper:#f2ede2;--sheet:#fbf8f1;--surface:#eae3d3;--fg:#211e16;--soft:#4c473c;--muted:#666054;--pine:#35503f;--sage:#8fbb9f;--ochre:#835817;--gold:#d8a552;--brick:#9c3a2c;--node:#cdbfa6;
+  --display:'Newsreader',Georgia,serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:100vw;height:100vh;overflow:hidden;background:var(--ink);font-family:var(--body);color:var(--ecru)}
+.L{position:absolute;will-change:transform,opacity}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;z-index:50;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#paperbg{inset:0;background:var(--paper)}
+#stamp{left:6vmin;top:6vmin;font:500 2.6vmin var(--mono);color:var(--ecru3);letter-spacing:.02em}
+#stamp b{color:var(--gold);font-weight:500}
+.cap{left:0;right:0;text-align:center;font:500 6.4vmin/1.05 var(--display);letter-spacing:-.03em;color:var(--ecru);padding:0 8vmin;text-shadow:0 0 3vmin rgba(0,0,0,.9),0 0 6vmin rgba(0,0,0,.6);z-index:30}
+.cap.dark{text-shadow:none}
+.cap em{font-style:italic;color:var(--gold)}
+.cap.dark{color:var(--fg)}
+.cap.dark em{color:var(--pine)}
+/* envelope */
+#env{left:50%;top:44%;width:66vmin;height:42vmin;margin:-21vmin 0 0 -33vmin;perspective:120vmin}
+#env .back{position:absolute;inset:0;background:#e9e1cf;border-radius:1.2vmin;box-shadow:0 4vmin 8vmin -3vmin rgba(0,0,0,.6)}
+#env .front{position:absolute;inset:0;border-radius:1.2vmin;background:linear-gradient(160deg,#f6f0e3,#e8dfcb);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);z-index:3}
+#env .win{position:absolute;left:8%;bottom:16%;width:44%;height:24%;border-radius:.6vmin;background:rgba(33,30,22,.06);box-shadow:inset 0 0 0 .25vmin rgba(33,30,22,.12);z-index:4;padding:1.6vmin 2vmin;font:500 1.9vmin/1.5 var(--body);color:#4c473c}
+#env .flap{position:absolute;left:0;right:0;top:0;height:56%;background:linear-gradient(180deg,#efe6d3,#ddd3bd);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;z-index:5;backface-visibility:hidden}
+#env .logo{position:absolute;right:6%;top:12%;z-index:4;font:700 3.4vmin var(--body);color:#211e16;letter-spacing:-.04em}
+#env .inner{position:absolute;left:6%;right:6%;top:6%;height:88%;z-index:2}
+/* the letter */
+.sheet{position:absolute;background:var(--sheet);color:var(--fg);container-type:inline-size;border-radius:.8cqw;padding:7cqw 7cqw 5cqw;font:400 2.9cqw/1.55 var(--display);box-shadow:0 6vmin 9vmin -4vmin rgba(0,0,0,.6)}
+.sheet .lh{display:flex;justify-content:space-between;padding-bottom:3cqw;border-bottom:.3cqw solid var(--fg)}
+.sheet .org b{display:block;font:700 6.4cqw/1 var(--body);letter-spacing:-.04em}
+.sheet .org span{display:block;margin-top:1.2cqw;font:500 2cqw/1.35 var(--body);color:var(--muted)}
+.sheet .meta{display:grid;grid-template-columns:auto auto;gap:.5cqw 2.6cqw;font:400 2cqw/1.5 var(--mono);color:var(--muted);text-align:right}
+.sheet .meta b{font-weight:500;color:var(--fg)}
+.sheet .to{display:grid;margin:4.4cqw 0;font:400 2.5cqw/1.55 var(--body)}
+.sheet .ttl{font:600 2.4cqw var(--body);letter-spacing:.11em;text-transform:uppercase;margin-bottom:3cqw}
+.sheet p{margin-bottom:2.6cqw}
+#letter{left:50%;top:50%;width:62vmin;margin-left:-31vmin}
+.flash{left:0;right:0;top:50%;text-align:center;font:italic 400 13vmin/1 var(--display);letter-spacing:-.04em;color:var(--gold);transform:translateY(-50%)}
+#tangle{inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
+#tangle path{fill:none;stroke:var(--gold);stroke-width:.45vmin;stroke-linecap:round;stroke-linejoin:round}
+#vignette{inset:0;z-index:19;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.75) 100%)}
+/* logo */
+#logo{left:50%;top:50%;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin}
+#logo .ring{stroke-dasharray:352;stroke-dashoffset:352}
+#logo .wp{transform-box:fill-box;transform-origin:center}
+/* phone */
+#phone{left:50%;top:50%;width:410px;height:864px;margin:-432px 0 0 -205px;border-radius:58px;padding:10px;
+  background:linear-gradient(155deg,#fdfbf6 0%,#ece6d9 55%,#dbd3c2 100%);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(33,30,22,.07),0 0 0 1px rgba(33,30,22,.12),0 40px 70px -30px rgba(33,30,22,.45),0 90px 140px -70px rgba(33,30,22,.5)}
+#phone::after{content:"";position:absolute;top:21px;left:50%;width:100px;height:29px;margin-left:-50px;border-radius:16px;background:#14130d;z-index:9}
+#scr{position:relative;width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--paper);color:var(--fg)}
+.status{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:17px 30px;font:600 15px var(--body);z-index:5}
+.otop{position:absolute;left:24px;right:24px;top:64px;display:flex;justify-content:flex-end;font:600 11px var(--body);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);z-index:5}
+.prog{position:absolute;left:24px;right:24px;top:92px;display:flex;gap:6px;z-index:5}
+.prog span{flex:1;height:3px;border-radius:2px;background:rgba(33,30,22,.14);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--fg);transform-origin:left;transform:scaleX(0)}
+#slides{position:absolute;left:0;top:0;width:1170px;height:100%;display:flex}
+.slide{width:390px;height:100%;padding:128px 24px 0;display:flex;flex-direction:column}
+.slide .eb{font:600 11px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--pine)}
+.slide h3{font:500 34px/1.08 var(--display);letter-spacing:-.02em;margin-top:12px}
+.slide .desc{font:400 16px/1.5 var(--display);color:var(--soft);margin-top:14px}
+.illo{margin-top:30px;background:var(--surface);border-radius:18px;padding:20px}
+.illo .fi{font:400 13px/1.55 var(--display);color:var(--muted)}
+.illo .fi i{display:block;height:7px;border-radius:4px;background:rgba(33,30,22,.12);margin:7px 0}
+.illo hr{border:0;border-top:1px solid rgba(33,30,22,.14);margin:14px 0}
+.illo .lab{font:600 10.5px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--pine)}
+.illo .plain{font:400 19px/1.3 var(--display);margin-top:6px}
+.illo .act{font:500 12px var(--mono);color:var(--ochre);margin-top:10px;text-transform:uppercase;letter-spacing:.04em}
+.row{padding:12px 0;border-bottom:1px solid rgba(33,30,22,.12)}
+.row:last-child{border-bottom:0}
+.row .top{display:flex;justify-content:space-between;font:500 15px var(--body)}
+.row .top b{font:500 13px var(--mono)}
+.row .bar{height:4px;border-radius:2px;background:rgba(33,30,22,.1);margin-top:10px;overflow:hidden}
+.row .bar i{display:block;height:100%;border-radius:2px;transform-origin:left}
+.led{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(33,30,22,.12)}
+.led:last-child{border-bottom:0}
+.led span{font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase}
+.led b{font:500 13px var(--mono);color:var(--muted)}
+.led b.w{color:var(--ochre)}
+.obtn{position:absolute;left:24px;right:24px;bottom:44px;height:56px;border-radius:999px;background:var(--pine);color:var(--paper);display:grid;place-items:center;font:600 16px var(--body);z-index:5}
+.side{font:500 8.6vmin/.98 var(--display);letter-spacing:-.045em;color:var(--fg)}
+.side em{font-style:italic;color:var(--pine)}
+/* redaction close-up */
+#red{left:8vmin;right:8vmin;top:50%;transform:translateY(-50%)}
+#red .ln{display:flex;justify-content:space-between;align-items:baseline;gap:4vmin;padding:3vmin 0;border-bottom:.2vmin solid rgba(33,30,22,.14)}
+#red .k{font:400 2.8vmin var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+#red .v{position:relative;font:500 5.4vmin var(--mono);color:var(--fg);letter-spacing:-.02em}
+#red .v::after{content:"";position:absolute;inset:-.4vmin -1vmin;background:var(--fg);border-radius:.4vmin;transform-origin:left;transform:scaleX(var(--b,0))}
+#red .ok{margin-top:4vmin;font:600 2.4vmin var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--pine)}
+/* end card */
+#end{inset:0;display:grid;place-items:center;align-content:center;text-align:center;color:var(--fg)}
+#end svg{width:20vmin;height:20vmin}
+#end .word{font:500 21vmin/.9 var(--display);letter-spacing:-.06em;margin-top:2vmin}
+#end .line{font:400 4.6vmin/1.2 var(--display);color:var(--soft);margin-top:3vmin}
+#end .line em{color:var(--pine)}
+#end .pill{display:inline-flex;align-items:center;gap:1.6vmin;margin-top:5vmin;padding:2.2vmin 4.2vmin;border-radius:999px;background:var(--fg);color:var(--paper);font:600 3.4vmin var(--body)}
+#end .pill i{width:1.6vmin;height:1.6vmin;border-radius:50%;background:var(--gold)}
+#end .fine{margin-top:2.6vmin;font:400 2.3vmin var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="L" id="paperbg" style="opacity:0"></div>
+  <div class="L" id="stamp"><b>18:42</b> · Helsinki · a Tuesday</div>
+
+  <div class="L" id="env">
+    <div class="back"></div>
+    <div class="inner"><div class="sheet" id="peek" style="left:0;right:0;top:0;width:100%;padding:5cqw 6cqw"><div class="lh"><div class="org"><b>Kela</b><span>Kansaneläkelaitos</span></div><div class="meta"><span>Päivämäärä</span><b>14.3.2026</b></div></div></div></div>
+    <div class="front"></div>
+    <div class="win">Priya Raman<br>Kaarlenkatu 9 B 12<br>00530 HELSINKI</div>
+    <div class="logo">Kela</div>
+    <div class="flap" id="flap"></div>
+  </div>
+
+  <div class="L sheet" id="letter" lang="fi">
+    <div class="lh"><div class="org"><b>Kela</b><span>Kansaneläkelaitos<br>Folkpensionsanstalten</span></div><div class="meta"><span>Päivämäärä</span><b>14.3.2026</b><span>Henkilötunnus</span><b>150591-931T</b><span>Sivu</span><b>1 (2)</b></div></div>
+    <div class="to"><span>Priya Raman</span><span>Kaarlenkatu 9 B 12</span><span>00530 HELSINKI</span></div>
+    <p class="ttl">Päätös yleisestä asumistuesta</p>
+    <p>Kela on myöntänyt sinulle yleistä asumistukea 1.4.2026 alkaen. Päätös on voimassa toistaiseksi.</p>
+    <p>Asumistuen määrä on 387,20 euroa kuukaudessa. Tuki maksetaan tilillesi kuukausittain.</p>
+    <p>Ilmoita Kelaan tulojesi muutokset ja lähetä palkkatodistus viimeistään 30.11.2026.</p>
+    <p>Jos olet tyytymätön päätökseen, voit hakea siihen oikaisua 30 päivän kuluessa.</p>
+  </div>
+
+  <div class="L flash" lang="fi">viimeistään</div>
+  <div class="L flash" lang="fi">jäännösvero</div>
+  <div class="L flash" lang="fi">lisäselvityspyyntö</div>
+  <div class="L flash" lang="fi">oikaisuvaatimus</div>
+  <div class="L" id="vignette" style="opacity:0"></div>
+  <svg class="L" id="tangle" preserveAspectRatio="none"><path id="tpath"/></svg>
+
+  <div class="L cap" id="c1">It came today.</div>
+  <div class="L cap" id="c2">You read it <em>three times.</em></div>
+  <div class="L cap" id="c3" style="font-size:4.6vmin;color:#948e81">Still no idea.</div>
+
+  <svg class="L" id="logo" viewBox="0 0 140 140" fill="none"><circle class="ring" cx="70" cy="70" r="56" stroke="#35503f" stroke-width="3" transform="rotate(-90 70 70)"/><circle id="dash" cx="70" cy="70" r="43" stroke="#cdbfa6" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><circle class="wp" cx="70" cy="26" r="9" fill="#35503f"/><circle class="wp" cx="108" cy="92" r="9" fill="#835817"/><circle class="wp" cx="32" cy="92" r="9" fill="#9c3a2c"/></svg>
+  <div class="L cap dark" id="c4">Meet your <em>guide.</em></div>
+
+  <div class="L" id="phone"><div id="scr">
+    <div class="status"><span>9:41</span><span style="letter-spacing:.2em">▪▪▪ ▮</span></div>
+    <div class="otop">Skip</div>
+    <div class="prog"><span><i id="pg0"></i></span><span><i id="pg1"></i></span><span><i id="pg2"></i></span></div>
+    <div id="slides">
+      <div class="slide"><span class="eb">Welcome to Opas</span><h3>Understand every official letter.</h3><p class="desc">Scan any document from Kela, the tax office or Migri. Opas turns it into plain English, and tells you exactly what to do next.</p>
+        <div class="illo" id="il1"><div class="fi" lang="fi">Päätös yleisestä asumistuesta<i style="width:92%"></i><i style="width:70%"></i></div><hr><div class="lab">What it means</div><div class="plain">Your housing allowance was approved.</div><div class="act">→ Report income changes by 30 Nov</div></div></div>
+      <div class="slide"><span class="eb">Never miss a deadline</span><h3>Know what to do, and by when.</h3><p class="desc">Opas pulls every date and required action out of your letters, then reminds you before anything is due.</p>
+        <div class="illo"><div class="row"><div class="top"><span>Report income change</span><b style="color:var(--brick)">9 days</b></div><div class="bar"><i id="b1" style="width:30%;background:var(--brick)"></i></div></div><div class="row"><div class="top"><span>Extend permit</span><b style="color:var(--ochre)">3 weeks</b></div><div class="bar"><i id="b2" style="width:70%;background:var(--ochre)"></i></div></div></div></div>
+      <div class="slide"><span class="eb">All in one place</span><h3>Everything, kept in order.</h3><p class="desc">Your documents are filed by authority and always searchable, so nothing gets lost in a drawer again.</p>
+        <div class="illo"><div class="led" id="l1"><span>Kela</span><b>5 docs</b></div><div class="led" id="l2"><span>Verohallinto</span><b>3 docs</b></div><div class="led" id="l3"><span>Migri</span><b class="w">2 · 1 due</b></div></div></div>
+    </div>
+    <div class="obtn" id="obtn">Continue</div>
+  </div></div>
+  <div class="L side" id="s1">Plain<br><em>English.</em></div>
+  <div class="L side" id="s2">Every<br><em>deadline.</em></div>
+  <div class="L side" id="s3">Nothing<br><em>lost.</em></div>
+
+  <div class="L" id="red">
+    <div class="ln"><span class="k">Nimi</span><span class="v" id="r0">Priya Raman</span></div>
+    <div class="ln"><span class="k">Henkilötunnus</span><span class="v" id="r1">150591-931T</span></div>
+    <div class="ln"><span class="k">Osoite</span><span class="v" id="r2">Kaarlenkatu 9 B 12</span></div>
+    <div class="ln"><span class="k">Tili</span><span class="v" id="r3">FI21 1234 5600…</span></div>
+    <p class="ok" id="rok">✓ Hidden before the AI reads a word</p>
+  </div>
+  <div class="L cap dark" id="c5">Your details, <em>hidden first.</em></div>
+
+  <div class="L" id="end">
+    <svg viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="56" stroke="#35503f" stroke-width="3"/><circle cx="70" cy="70" r="43" stroke="#cdbfa6" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="70" cy="26" r="9" fill="#35503f"/><circle cx="108" cy="92" r="9" fill="#835817"/><circle cx="32" cy="92" r="9" fill="#9c3a2c"/></svg>
+    <div class="word">Opas</div>
+    <div class="line">Stop dreading the <em>white envelope.</em></div>
+    <div><span class="pill"><i></i>Join the waitlist · getopas.app</span></div>
+    <div class="fine">Closed beta · Android and iPhone</div>
+  </div>
+  <div id="grain"></div>
+</div>
+
+<script>
+(function(){
+var DURATION=23;
+var q=new URLSearchParams(location.search),F=q.get('f')||'square';
+var W=innerWidth,H=innerHeight,VM=Math.min(W,H)/100,tall=H>W*1.3;
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function seg(t,a,b){return clamp((t-a)/(b-a),0,1)}
+function eo(x){return 1-Math.pow(1-x,3)}
+function eo5(x){return 1-Math.pow(1-x,5)}
+function eio(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function back(x){var c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}
+function lerp(a,b,t){return a+(b-a)*t}
+function css(el,o){for(var k in o)el.style[k]=o[k]}
+// in/out envelope for a layer: rises in over `rin`, fades out over `rout`
+function life(t,a,b,rin,rout){rin=rin||.5;rout=rout||.35;return Math.min(eo(seg(t,a,a+rin)),1-seg(t,b-rout,b))}
+
+/* scribble for the dread tangle, seeded so every render is identical */
+var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function cr(p){var d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);for(var i=0;i<p.length-1;i++){var p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;d+='C'+[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]].map(function(n){return n.toFixed(1)}).join(' ')}return d}
+var svg=$('#tangle'),tp=$('#tpath');svg.setAttribute('viewBox','0 0 '+W+' '+H);
+var pts=[[W*.08,H*.62]],cx=W*.5,cy=H*.52,R=Math.min(W,H)*.3;
+for(var k=0;k<34;k++){var a=k*2.3+rnd()*.8,rr=R*(.25+rnd()*.9);pts.push([cx+Math.cos(a)*rr*1.25,cy+Math.sin(a)*rr*.9])}
+tp.setAttribute('d',cr(pts));var TL=tp.getTotalLength();tp.style.strokeDasharray=TL+' '+TL;
+
+/* phone sizing per format */
+var phone=$('#phone'),pk=tall?(H*.63)/864:(H*.84)/864;
+var sides=[$('#s1'),$('#s2'),$('#s3')];
+var flashes=$$('.flash');
+
+function render(t){
+  /* ── A · the envelope arrives (0 – 3.4) ── */
+  var stamp=$('#stamp');css(stamp,{opacity:life(t,.2,6.4,.6,.5)});
+  var env=$('#env'),drop=eo5(seg(t,.1,1.1));
+  var envOut=seg(t,4.0,4.6);
+  css(env,{opacity:(1-envOut)*(t<.1?0:1),transform:'translate3d(0,'+((1-drop)*-70*VM)+'px,0) rotate('+lerp(-9,-2.5,drop)+'deg) scale('+lerp(1,1.25,eio(seg(t,3.2,4.4)))+')'});
+  var flap=seg(t,2.4,3.2);css($('#flap'),{transform:'rotateX('+(eio(flap)*178)+'deg)',zIndex:flap>.5?1:5});
+  css($('#peek'),{transform:'translate3d(0,'+(-eio(seg(t,2.9,3.9))*30*VM)+'px,0)'});
+  css($('#c1'),{top:tall?'72%':'78%',opacity:life(t,.6,3.1),transform:'translate3d(0,'+((1-eo(seg(t,.6,1.3)))*4*VM)+'px,0)'});
+
+  /* ── B · the letter, too much of it (3.6 – 7.0) ── */
+  var L=$('#letter'),lin=eo(seg(t,3.7,4.5)),zoom=eio(seg(t,4.3,7.0));
+  css(L,{opacity:lin*(1-seg(t,6.9,7.3)),transform:'translate3d(0,'+(-50+(1-lin)*20)+'%,0) rotate('+lerp(-3,4,zoom)+'deg) scale('+lerp(.95,2.5,zoom)+')',filter:'blur('+(seg(t,5.6,7)*3).toFixed(2)+'px) brightness('+lerp(1,.5,seg(t,4.4,5.6)).toFixed(3)+')'});
+  flashes.forEach(function(f,i){var a=4.6+i*.55,o=life(t,a,a+.62,.12,.22);css(f,{opacity:o,transform:'translateY(-50%) scale('+lerp(.9,1.08,seg(t,a,a+.62))+')',top:(tall?[34,58,44,66]:[30,64,42,70])[i]+'%',filter:'blur('+((1-o)*6).toFixed(1)+'px)'})});
+  css($('#vignette'),{opacity:seg(t,4.4,5.4)*(1-seg(t,7.6,8.0))});
+  var tdraw=eio(seg(t,4.4,7.4));tp.style.strokeDashoffset=(TL*(1-tdraw)).toFixed(1);
+  var pulse=t>6.8&&t<8?(1+Math.sin((t-6.8)*14)*.012):1;
+  css(svg,{opacity:1-seg(t,7.75,8.05),transform:'scale('+pulse+')'});
+  css($('#c2'),{top:tall?'80%':'82%',opacity:life(t,4.2,6.5),transform:'translate3d(0,'+((1-eo(seg(t,4.2,4.9)))*4*VM)+'px,0)'});
+  css($('#c3'),{top:'86%',opacity:life(t,7.05,7.95,.25,.2)});
+
+  /* ── C · the light comes on (8.0 – 9.8) ── */
+  var light=seg(t,7.95,8.25);css($('#paperbg'),{opacity:light*(t<23?1:1)});
+  var lg=$('#logo'),lgOut=seg(t,9.5,10.0);
+  css(lg,{opacity:(t>7.95?1:0)*(1-lgOut),transform:'translate3d(0,'+(tall?-8*VM:-6*VM)+'px,0) scale('+lerp(1,.6,eio(lgOut))+')'});
+  lg.querySelector('.ring').style.strokeDashoffset=(352*(1-eo(seg(t,8.0,8.9)))).toFixed(1);
+  css($('#dash'),{opacity:seg(t,8.4,8.8)});
+  $$('#logo .wp').forEach(function(w,i){var s=back(seg(t,8.6+i*.13,8.95+i*.13));w.style.transform='scale('+s+')'});
+  css($('#c4'),{top:tall?'60%':'64%',opacity:life(t,8.7,9.9,.5,.3),transform:'translate3d(0,'+((1-eo(seg(t,8.7,9.3)))*3*VM)+'px,0)'});
+
+  /* ── D · onboarding (9.9 – 17.6) ── */
+  var pin=eo5(seg(t,9.9,10.9)),pout=seg(t,17.3,17.8);
+  var push=lerp(1,1.06,seg(t,10,17.4));
+  var px=tall?0:W*.17,py=tall?H*.115:0;
+  css(phone,{opacity:pin*(1-pout),transform:'translate3d('+px+'px,'+(py+(1-pin)*H*.5)+'px,0) scale('+(pk*push)+') rotate('+lerp(4,-1.5,pin)+'deg)'});
+  var s0=10.9,sl=2.2; // slide starts: 10.9, 13.1, 15.3
+  var idx=t<s0+sl?0:t<s0+2*sl?1:2;
+  var shift=0;for(var j=1;j<3;j++)shift+=eio(seg(t,s0+j*sl-.35,s0+j*sl+.15));
+  $('#slides').style.transform='translate3d('+(-shift*390)+'px,0,0)';
+  for(var g=0;g<3;g++)$('#pg'+g).style.transform='scaleX('+seg(t,s0+g*sl-.6,s0+(g+1)*sl-.4).toFixed(3)+')';
+  $('#obtn').textContent=t>s0+2*sl-.1?'Create free account':'Continue';
+  css($('#il1'),{opacity:eo(seg(t,10.6,11.2)),transform:'translateY('+((1-eo(seg(t,10.6,11.3)))*18)+'px)'});
+  $('#b1').style.transform='scaleX('+eo(seg(t,13.2,14.0))+')';$('#b2').style.transform='scaleX('+eo(seg(t,13.4,14.3))+')';
+  ['#l1','#l2','#l3'].forEach(function(s,i){css($(s),{opacity:eo(seg(t,15.4+i*.15,15.9+i*.15)),transform:'translateX('+((1-eo(seg(t,15.4+i*.15,16+i*.15)))*24)+'px)'})});
+  sides.forEach(function(s,i){var a=s0-.4+i*sl+.2,b=a+sl,o=life(t,a,b,.45,.3);
+    if(tall)css(s,{left:'8vmin',right:'8vmin',top:'7%',textAlign:'left',fontSize:'11vmin'});else css(s,{left:'7vmin',top:'38%',width:'44vmin'});
+    css(s,{opacity:o*(1-pout),transform:'translate3d(0,'+((1-eo(seg(t,a,a+.6)))*5*VM)+'px,0)'})});
+
+  /* ── E · hidden first (17.7 – 20.2) ── */
+  var rin=eo(seg(t,17.7,18.3)),rout=seg(t,19.9,20.3);
+  css($('#red'),{opacity:rin*(1-rout),transform:'translateY(-50%) translateY('+((1-rin)*6*VM)+'px)'});
+  for(var r=0;r<4;r++)$('#r'+r).style.setProperty('--b',eio(seg(t,18.2+r*.22,18.6+r*.22)).toFixed(3));
+  css($('#rok'),{opacity:eo(seg(t,19.2,19.6))});
+  css($('#c5'),{top:tall?'16%':'12%',opacity:life(t,17.9,20.2,.5,.3)});
+
+  /* ── F · end card (20.3 – 23) ── */
+  var ein=eo(seg(t,20.3,21.1));
+  css($('#end'),{opacity:ein,transform:'scale('+lerp(.96,1,ein)+')'});
+  $$('#end > *').forEach(function(el,i){var e=eo(seg(t,20.4+i*.14,21.1+i*.14));css(el,{opacity:e,transform:'translateY('+((1-e)*3*VM)+'px)'})});
+}
+window.render=render;window.DURATION=DURATION;
+if(q.get('t')!==null){render(+q.get('t'))}
+else if(!q.get('capture')){var t0=performance.now();(function loop(n){render(((n-t0)/1000)%DURATION);requestAnimationFrame(loop)})(t0)}
+else render(0);
+})();
+</script>
+</body>
+</html>
