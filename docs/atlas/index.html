@@ -129,6 +129,34 @@ section{padding-top:clamp(72px,8vw,110px)}
 .btn-danger{background:var(--danger);color:#fbf8f1;min-height:48px}
 .stage-box{background:var(--surface);border-radius:22px;padding:28px;display:grid;place-items:center;min-height:260px;position:relative;overflow:hidden}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px}
+/* sound */
+.films5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.films5 video{border-radius:14px}
+@media (max-width:1000px){.films5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.films5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mark-s{display:grid;place-items:center;min-height:170px}
+.mark-s circle.dot{transform-box:fill-box;transform-origin:center;transition:transform .5s var(--settle)}
+.mark-s circle.dot.hit{transform:scale(1.55);transition:transform .09s ease-out}
+.notes{display:flex;justify-content:center;gap:18px;font:500 13px var(--mono);color:var(--fg-soft)}
+.notes span.hit{color:var(--fg)}
+.keys{display:grid;gap:14px;min-height:170px;align-content:center}
+.kr{display:grid;gap:8px}
+.kr div{display:flex;gap:8px}
+.kr i{font:500 18px var(--mono);font-style:normal;min-width:64px;height:48px;display:grid;place-items:center;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule)}
+.kr i.m{background:var(--warning);color:var(--bg);box-shadow:none}
+.kr i.M{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.sgroup{margin-top:26px}
+.sgroup h3{font:400 12px var(--mono);letter-spacing:0;color:var(--muted);margin-bottom:10px}
+.snds{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.snd{position:relative;overflow:hidden;display:grid;grid-template-columns:30px minmax(0,1fr);gap:1px 12px;align-items:center;text-align:left;padding:12px 14px;border:0;border-radius:14px;background:var(--surface);color:var(--fg);font:inherit;cursor:pointer}
+.snd:hover{background:var(--surface-2)}
+.snd .pi{grid-row:span 2;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--rule);display:grid;place-items:center}
+.snd .pi::before{content:'';border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+.snd.on .pi{background:var(--fg);color:var(--bg);box-shadow:none}
+.snd.on .pi::before{border:0;width:8px;height:8px;background:currentColor;margin:0}
+.snd b{font:500 13px var(--mono)}
+.snd .d{font-size:13px;line-height:1.35;color:var(--fg-soft)}
+.snd::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:left}
 .ctrl button{min-height:36px;padding:0 14px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px var(--rule);background:var(--bg);color:var(--fg);font:500 13px var(--body);cursor:pointer}
 .ctrl button:hover{box-shadow:inset 0 0 0 1px var(--fg)}
 input[type=range]{width:100%;accent-color:var(--warning)}
@@ -245,6 +273,7 @@ video{display:block;width:100%;border-radius:18px;background:#000}
     <a href="#app">App components</a>
     <a href="#screens">App screens</a>
     <a href="#film">Film</a>
+    <a href="#sound">Sound</a>
     <a href="#voice">Voice</a>
   </nav>
   <div class="tone" role="group" aria-label="Tone"><button type="button" data-tone="paper" aria-pressed="true">Paper</button><button type="button" data-tone="ink" aria-pressed="false">Ink</button></div>
@@ -255,7 +284,7 @@ video{display:block;width:100%;border-radius:18px;background:#000}
 <section class="hero">
   <h1>Everything Opas is made of, <em>in one place.</em></h1>
   <p>The tokens, the components, the motion, every app screen and the rules that hold them together. Switch between Paper and Ink at the bottom of the sidebar. Everything here is live: hover it, drag it, press it.</p>
-  <div class="links"><a class="chip-l" href="/">The website →</a><a class="chip-l" href="#film">The teaser →</a><a class="chip-l" href="https://github.com/GCremez/opas-monorepo/blob/main/DESIGN.md">DESIGN.md →</a></div>
+  <div class="links"><a class="chip-l" href="/">The website →</a><a class="chip-l" href="#film">The films →</a><a class="chip-l" href="#sound">The sound →</a><a class="chip-l" href="https://github.com/GCremez/opas-monorepo/blob/main/DESIGN.md">DESIGN.md →</a></div>
 </section>
 
 <!-- ═════════ Journey ═════════ -->
@@ -374,11 +403,35 @@ video{display:block;width:100%;border-radius:18px;background:#000}
 
 <!-- ═════════ Film ═════════ -->
 <section id="film">
-  <div class="sh"><h2>The teaser.</h2><p>23 seconds: the envelope, the dread, the light coming on, the real onboarding, the privacy moment, the waitlist. Source: marketing/teaser/teaser.html.</p></div>
+  <div class="sh"><h2>The films.</h2><p>The teaser (23 seconds: the envelope, the dread, the light coming on, the real onboarding, the privacy moment, the waitlist), then the series: a Finnish word you'll stop fearing, and the letter of the week. Every film has sound; press play. Source: marketing/teaser/*.html.</p></div>
   <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:start">
-    <div><video src="../media/opas-teaser-square.mp4" poster="../media/opas-teaser-square.jpg" controls muted playsinline loop preload="metadata"></video><p class="cap" style="margin-top:8px">1:1 · 1080 × 1080 · site, feeds, LinkedIn</p></div>
-    <div><video src="../media/opas-teaser-vertical.mp4" poster="../media/opas-teaser-vertical.jpg" controls muted playsinline loop preload="metadata"></video><p class="cap" style="margin-top:8px">9:16 · 1080 × 1920 · Reels, TikTok, Shorts</p></div>
+    <div><video src="../media/opas-teaser-square.mp4" poster="../media/opas-teaser-square.jpg" controls playsinline preload="metadata"></video><p class="cap" style="margin-top:8px">1:1 · 1080 × 1080 · site, feeds, LinkedIn</p></div>
+    <div><video src="../media/opas-teaser-vertical.mp4" poster="../media/opas-teaser-vertical.jpg" controls playsinline preload="metadata"></video><p class="cap" style="margin-top:8px">9:16 · 1080 × 1920 · Reels, TikTok, Shorts</p></div>
   </div>
+  <div class="films5">
+    <div><video src="../media/opas-word-viimeistaan-vertical.mp4" poster="../media/opas-word-viimeistaan-vertical.jpg" controls playsinline preload="none"></video><p class="cap" style="margin-top:6px">viimeistään · 12 s</p></div>
+    <div><video src="../media/opas-word-toistaiseksi-vertical.mp4" poster="../media/opas-word-toistaiseksi-vertical.jpg" controls playsinline preload="none"></video><p class="cap" style="margin-top:6px">toistaiseksi · 12 s</p></div>
+    <div><video src="../media/opas-word-jaannosvero-vertical.mp4" poster="../media/opas-word-jaannosvero-vertical.jpg" controls playsinline preload="none"></video><p class="cap" style="margin-top:6px">jäännösvero · 12 s</p></div>
+    <div><video src="../media/opas-word-oikaisuvaatimus-vertical.mp4" poster="../media/opas-word-oikaisuvaatimus-vertical.jpg" controls playsinline preload="none"></video><p class="cap" style="margin-top:6px">oikaisuvaatimus · 12 s</p></div>
+    <div><video src="../media/opas-letter-migri-vertical.mp4" poster="../media/opas-letter-migri-vertical.jpg" controls playsinline preload="none"></video><p class="cap" style="margin-top:6px">letter of the week · Migri · 19 s</p></div>
+  </div>
+</section>
+
+<!-- ═════════ Sound ═════════ -->
+<section id="sound">
+  <div class="sh"><h2>How Opas sounds.</h2><p>Every sound is made in code (marketing/sound/opas_sound.py): no samples, nothing to licence, the same result every time. One key, D. Mixed for a phone speaker, mastered to -14 LUFS. Press anything to hear it.</p></div>
+  <div class="grid g2">
+    <div class="card"><h3>The sonic logo</h3>
+      <div class="mark-s"><svg width="132" height="132" viewBox="0 0 140 140" fill="none" aria-hidden="true"><circle cx="70" cy="70" r="56" stroke="var(--accent)" stroke-width="3"/><circle cx="70" cy="70" r="43" stroke="var(--node)" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><circle class="dot" id="ld0" cx="32" cy="92" r="9" fill="var(--danger)"/><circle class="dot" id="ld1" cx="70" cy="26" r="9" fill="var(--accent)"/><circle class="dot" id="ld2" cx="108" cy="92" r="9" fill="var(--warning)"/></svg></div>
+      <div class="notes"><span id="ln0">D5 · start</span><span id="ln1">A5 · waypoint</span><span id="ln2">F♯5 · destination</span></div>
+      <div class="ctrl"><button type="button" class="sbtn" data-snd="logo">Play the logo</button></div>
+      <div class="spec"><span>3 notes · 130 ms apart</span><span>closes every film</span></div></div>
+    <div class="card"><h3>Same letter, understood</h3>
+      <div class="keys"><div class="kr"><span class="cap">Dread · Ink · D minor</span><div><i>D</i><i class="m">F</i><i>A</i></div></div><div class="kr"><span class="cap">Relief · Paper · D major</span><div><i>D</i><i class="M">F♯</i><i>A</i></div></div></div>
+      <div class="ctrl"><button type="button" class="sbtn" data-snd="bed.dread">Dread bed</button><button type="button" class="sbtn" data-snd="bed.relief">Relief bed</button><button type="button" class="sbtn" data-snd="story">The whole arc</button></div>
+      <div class="spec"><span>only the third moves</span><span>switches on the frame Ink turns to Paper</span></div></div>
+  </div>
+  <div id="sgroups"></div>
 </section>
 
 <!-- ═════════ Voice ═════════ -->
@@ -443,6 +496,22 @@ $('#decBtn').addEventListener('click',function(){
 var dr=$('#dr'),dn=$('#dn'),dv=$('#dv');function dial(){var v=+dr.value;dn.textContent=v===0?'✓':String(v).padStart(2,'0');dn.style.color=v===0?'var(--accent)':'';dv.style.strokeDashoffset=540.35*(1-v/30)}dr.addEventListener('input',dial);dial();
 /* magnetic */
 if(matchMedia('(pointer:fine)').matches&&!reduce)$$('[data-magnet]').forEach(function(b){var l=b.querySelector('.lbl');b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;b.style.transform='translate('+x*.22+'px,'+y*.34+'px)';l.style.transform='translate('+x*.08+'px,'+y*.1+'px)'});b.addEventListener('pointerleave',function(){b.style.transform='';l.style.transform=''})});
+/* sound library: one player, every button */
+var SG=[['Paper and pen',[['paper.land','An envelope or letter lands'],['paper.slide','A letter slides in or out'],['envelope.open','The flap opens'],['paper.soft','A card appears'],['marker','A personal detail is blacked out'],['pen','An underline or highlight'],['scribble','The tangle of dread is drawn']]],
+  ['Dread',[['dread.hit','A Finnish word lands: D against E♭'],['heartbeat','Dread, felt in the body'],['riser','Tension right before the light'],['tick','The clock in the dread bed']]],
+  ['Understanding',[['light.on','Ink turns to Paper: a rolled D major'],['shimmer','A meaning appears'],['decode','A line turns into plain English'],['chip','A date or task lands (tuned)'],['confirm','Done, safe, hidden'],['resolve','The exhale under a closing line'],['logo','The sonic logo']]],
+  ['Moves',[['whoosh.up','Something rises into view'],['whoosh.down','Something leaves'],['whoosh.soft','A gentle move'],['swipe','A screen changes']]]];
+$('#sgroups').innerHTML=SG.map(function(g){return '<div class="sgroup"><h3>'+g[0]+'</h3><div class="snds">'+g[1].map(function(x){return '<button type="button" class="snd sbtn" data-snd="'+x[0]+'"><span class="pi" aria-hidden="true"></span><b>'+x[0]+'</b><span class="d">'+x[1]+'</span></button>'}).join('')+'</div></div>'}).join('');
+var au=new Audio(),cur=null,logoT=[];
+function stopUI(){if(cur){cur.classList.remove('on');cur.style.removeProperty('--p')}cur=null;logoT.forEach(clearTimeout);logoT=[]}
+au.addEventListener('timeupdate',function(){if(cur&&au.duration)cur.style.setProperty('--p',(au.currentTime/au.duration).toFixed(3))});
+au.addEventListener('ended',stopUI);
+au.addEventListener('playing',function(){if(!cur||cur.dataset.snd!=='logo')return;
+  [50,180,310].forEach(function(ms,i){logoT.push(setTimeout(function(){$('#ld'+i).classList.add('hit');$('#ln'+i).classList.add('hit');logoT.push(setTimeout(function(){$('#ld'+i).classList.remove('hit')},140))},ms))});
+  logoT.push(setTimeout(function(){$$('.notes span').forEach(function(n){n.classList.remove('hit')})},2600))});
+$$('.sbtn').forEach(function(b){b.addEventListener('click',function(){
+  var same=cur===b;au.pause();stopUI();$$('.notes span').forEach(function(n){n.classList.remove('hit')});
+  if(same)return;cur=b;b.classList.add('on');au.src='../sound/'+b.dataset.snd+'.mp3';au.currentTime=0;au.play().catch(stopUI)})});
 /* nav highlight */
 var links=$$('aside nav a');
 var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-40% 0px -55% 0px'});$$('main section[id]').forEach(function(s){obs.observe(s)});

@@ -117,6 +117,16 @@ var WORDS={
     en:'If you disagree with the decision, you can <w>ask Kela to change it</w>.',chip:['If you disagree','the deadline is on the letter'],cc:'#35503f',rem:'→ only if you need it'}
 };
 var DURATION=12.4;window.POSTER=8.9;
+/* the sound, cue by cue (marketing/sound/opas_sound.py mixes it; render.js lays it under the picture).
+   [time, sound, gain dB, pan, params]. Beds: dread (D minor) until the light, relief (D major) after. */
+window.SOUND={
+  beds:[{name:'dread',from:0,to:4.0,clock_from:0.4},{name:'relief',from:4.0,to:12.4,arp:[1.0,5.8],fade_out:1.4}],
+  cues:[[0.25,'paper.slide',-2,-.1],[1.2,'pen',-4,.1,{dur:0.55}],[1.95,'whoosh.up',-6,0],[2.7,'dread.hit',2,0],
+    [2.95,'riser',-4,0,{dur:1.05}],[3.05,'heartbeat',1,0],[3.65,'heartbeat',2,0],
+    [4.0,'light.on',4,0],[5.0,'shimmer',-3,.1],[5.9,'paper.soft',-7,-.1],[6.7,'paper.soft',-6,.1],
+    [7.3,'pen',-6,.2,{dur:0.6}],[7.9,'whoosh.soft',-8,0],[8.45,'chip',2,.15,{note:'F#5'}],
+    [9.8,'whoosh.soft',-11,0],[10.3,'logo',4,0]]
+};
 var q=new URLSearchParams(location.search),D=WORDS[q.get('w')||'viimeistaan']||WORDS.viimeistaan;
 var W=innerWidth,H=innerHeight,VM=Math.min(W,H)/100,tall=H>W*1.3;
 function $(s){return document.querySelector(s)}

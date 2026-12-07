@@ -387,7 +387,8 @@ main>section{position:relative;z-index:2}
 #film .meta{margin-top:26px;font:400 12.5px var(--mono);color:var(--muted)}
 .screen{position:relative;border-radius:28px;overflow:hidden;background:#0b0a06;box-shadow:0 0 0 1px var(--hair),0 60px 90px -50px rgba(0,0,0,.7);aspect-ratio:1;transform:perspective(1400px) rotateX(var(--rx,10deg)) scale(var(--sc,.92));transition:transform .1s linear}
 .screen video{width:100%;height:100%;object-fit:cover}
-.screen .sbtn{position:absolute;right:16px;bottom:16px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(22,21,14,.66);color:#ece6d8;font:500 12.5px var(--mono);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.screen .vctl{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+.screen .sbtn{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(22,21,14,.66);color:#ece6d8;font:500 12.5px var(--mono);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @media (max-width:900px){#film .wrap{grid-template-columns:minmax(0,1fr)}}
 
 /* ───────── JOIN ───────── */
@@ -700,13 +701,13 @@ footer{position:relative;z-index:2;padding:clamp(60px,8vw,110px) 0 calc(28px + e
     <div>
       <h2 id="film-h" data-split>Twenty seconds with Opas.</h2>
       <p class="rise">From the envelope to the exhale. The first thing Opas shows you when you open it.</p>
-      <p class="meta rise">No sound · loops · 0:22</p>
+      <p class="meta rise">Sound off until you turn it on · 0:23</p>
     </div>
     <div class="screen" id="screen">
       <video id="teaser" muted loop playsinline preload="none" poster="/media/opas-teaser-square.jpg" aria-label="Opas teaser: a Finnish letter arrives, Opas hides the personal details, explains it in plain English and keeps the deadline.">
         <source src="/media/opas-teaser-square.mp4" type="video/mp4">
       </video>
-      <button class="sbtn" id="vidBtn" type="button" aria-pressed="false">Pause</button>
+      <div class="vctl"><button class="sbtn" id="sndBtn" type="button" aria-pressed="false">Sound on</button><button class="sbtn" id="vidBtn" type="button" aria-pressed="false">Pause</button></div>
     </div>
   </div>
 </section>
@@ -1037,7 +1038,15 @@ if(fine&&!reduce)$$('[data-magnet]').forEach(function(b){
 /* ── video ── */
 var vid=$('#teaser'),vidBtn=$('#vidBtn'),userPaused=reduce;
 if(reduce){vidBtn.textContent='Play';vid.setAttribute('controls','')}
-function syncVid(on){if(on&&!userPaused){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){})}else vid.pause()}
+var sndBtn=$('#sndBtn');
+function sndUI(){sndBtn.textContent=vid.muted?'Sound on':'Sound off';sndBtn.setAttribute('aria-pressed',!vid.muted)}
+/* if the browser refuses sound, fall back to the muted loop rather than stopping */
+function syncVid(on){if(on&&!userPaused){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){if(!vid.muted){vid.muted=true;sndUI();vid.play().catch(function(){})}})}else vid.pause()}
+/* sound only ever starts from a tap: the sound button, or "Watch the teaser" */
+function withSound(){vid.muted=false;vid.loop=false;vid.currentTime=0;userPaused=false;vidBtn.textContent='Pause';vidBtn.setAttribute('aria-pressed',false);sndUI()}
+sndBtn.addEventListener('click',function(){if(vid.muted)withSound();else{vid.muted=true;vid.loop=true;sndUI()}syncVid(vidOn)});
+$$('a[href="#film"]').forEach(function(a){a.addEventListener('click',function(){withSound()})});
+vid.addEventListener('ended',function(){vid.muted=true;vid.loop=true;sndUI();syncVid(vidOn)});
 var vidOn=false;new IntersectionObserver(function(es){vidOn=es[0].isIntersecting;syncVid(vidOn)},{threshold:.35}).observe(screen);
 vidBtn.addEventListener('click',function(){userPaused=!userPaused;vidBtn.textContent=userPaused?'Play':'Pause';vidBtn.setAttribute('aria-pressed',userPaused);syncVid(vidOn)});
 

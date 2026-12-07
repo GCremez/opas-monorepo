@@ -74,7 +74,7 @@ People search the Finnish word they don't understand, not "letter app". This is 
 
 | Platform | Why | Format | Cadence (first 90 days) |
 |---|---|---|---|
-| **TikTok, Instagram Reels, YouTube Shorts** | Expats and students discover there; the "word you'll stop fearing" format is native to short video | 9:16, 8–25s, captions burned in, trending audio added in-app (our renders are silent on purpose) | 4 a week, cross-posted |
+| **TikTok, Instagram Reels, YouTube Shorts** | Expats and students discover there; the "word you'll stop fearing" format is native to short video | 9:16, 8–25s, captions burned in, our own sound (DESIGN.md §10); a platform sound only from the in-app commercial library | 4 a week, cross-posted |
 | **Instagram carousels** | Saved and shared in DMs: "send this to your partner" | 5–7 slides: a letter, what it means, what to do, the deadline | 2 a week |
 | **LinkedIn** | HR, relocation, universities: the B2B channel (launch plan V3), plus the founder story | Founder posts, the 1:1 film, "what new hires get in their first month" | 2 a week |
 | **Reddit** (r/Finland, r/Helsinki and city subs) | Where people post "can someone translate this?" | Genuinely helpful answers. Mention Opas only where the rules allow and it fits; disclose that you make it | Daily check, no spam |
@@ -185,7 +185,8 @@ Go/no-go stays as the launch plan sets it: **if testers aren't "very disappointe
 - [x] Build the word-film template (`marketing/teaser/word.html`) and render the first four: viimeistään, toistaiseksi, jäännösvero, oikaisuvaatimus.
 - [x] Build the "Letter of the week" template (`marketing/teaser/letter.html`) and render the first one (a Migri supplement request).
 - [x] Schedule the first five films in Buffer, one a day per channel.
-- [ ] Add trending audio to the TikTok and Reels posts in each app (the renders are silent on purpose).
+- [x] Give every film sound: the Opas sound kit (`marketing/sound/opas_sound.py`, DESIGN.md §10). All 12 renders now carry their own score at -14 LUFS; the five scheduled films go out with it. Only the teaser posted on 7 December is silent.
+- [ ] Watch whether films with our own score hold viewers longer than the silent teaser did (TikTok and Reels retention at 3s and at the end).
 - [ ] Add the PostHog events in §3.2 to the homepage.
 - [ ] Render the next 12 word films. Add a word to `WORDS` in `word.html`, check its meaning against a dictionary or the authority's page, then run `node marketing/teaser/render.js word:<id> tall` and `square`.
 - [ ] Publish the glossary pages, starting with the words that already have films.
@@ -204,3 +205,4 @@ Go/no-go stays as the launch plan sets it: **if testers aren't "very disappointe
 | Letter of the week: Migri supplement request, 19s | `docs/media/opas-letter-migri-vertical.mp4` | `…-square.mp4` |
 
 Every film is also served at `https://getopas.app/media/<file>`, which is the link Buffer downloads from.
+Every film has sound. A new film gets its score from the `window.SOUND` cue sheet in its composition when it is rendered; `node marketing/teaser/render.js <film> tall audio` re-scores one without re-rendering it.

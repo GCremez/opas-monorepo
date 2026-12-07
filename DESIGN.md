@@ -159,6 +159,47 @@ When generating UI for Opas:
 4. Facts go in JetBrains Mono. Finnish words go in Newsreader italic with a plain-English gloss next to them.
 5. Motion tokens: fast 150ms, normal 250ms, slow 400ms, reveal 600–1000ms, arrival 1200ms. Easings: settle `cubic-bezier(.22,1,.36,1)` for things arriving, in-out `cubic-bezier(.65,0,.35,1)` for tone changes and camera moves.
 6. Reuse the Atlas components before inventing new ones. If something new is needed, give it a paper-object metaphor (a sheet, a stamp, a sticky note, a filing tab) rather than a "UI card".
-7. Check: AA contrast in both tones, 44px targets, reduced-motion fallback, no claims we can't back (no user numbers, no reviews, no affiliation).
+7. Check: AA contrast in both tones, 44px targets, reduced-motion fallback, no claims we can't back (no user numbers, no reviews, no affiliation). For a film, also check its sound (§10).
 
 Example prompt: *"Build a pricing section for getopas.app in the Paper tone. Two plans (Free · now, Premium · later) as `surface` and outlined cards, Newsreader 58px prices, mono plan keys, hairline-separated feature rows, then an inverted `fg` invite bar with the magnetic `btn-main`. Headline 'Open your post *the day it arrives.*' with the italic phrase in pine. Reveal with the split-word rise."*
+
+## 10. Sound
+
+Every film has sound. Captions are burned in, so a film still works muted, but in the feed most people watch with sound on, and sound is where dread and relief are *felt*.
+The kit is code, not samples: `marketing/sound/opas_sound.py` synthesises every sound, so there is nothing to licence and the same cue sheet always gives the same result. Hear every sound in the Atlas (Sound).
+
+**Harmony: one key, two moods.** Everything is in D. Dread sits on **D minor** (F natural); relief sits on **D major** (F sharp). The root never moves, only the third: *the same letter, understood.*
+The two beds follow the tone of the picture and switch at the exact frame Ink turns to Paper, with no crossfade:
+
+| Bed | Tone | What it is |
+|---|---|---|
+| `dread` | Ink | A drone on D that beats against itself, a bowed minor third (D–F) that breathes, a thin high semitone, room tone, a clock ticking once a second. |
+| `relief` | Paper | Dmaj9, Gmaj7, Bm7, A at 92 bpm (a bar each), a soft bass, and a sparse mallet line while the product is working. |
+
+**Sonic logo.** The three dots of the mark, in the order they appear: **D5, A5, F♯5**, 130 ms apart, soft mallets with a slow tremolo over a D major bloom (`logo`). It closes every film. The F♯ is the "understood" note, so it comes last.
+
+**Sound follows meaning**, like motion (§7):
+
+| Moment | Sound | Moment | Sound |
+|---|---|---|---|
+| A letter arrives | `paper.land`, `paper.slide` | The light comes on | `light.on` (rolled D major) |
+| A Finnish word lands | `dread.hit` (D against E♭) | A line turns into English | `decode`, `shimmer` |
+| Dread in the body | `heartbeat`, `riser`, the clock | A highlight or underline | `pen` |
+| The tangle is drawn | `scribble` | A chip lands in the list | `chip` (tuned: D, F♯, A plays a chord) |
+| A detail is hidden | `marker` | Done, safe | `confirm`, `resolve` |
+| Something moves | `whoosh.up/down/soft`, `swipe` | The end card | `logo` |
+
+**Mix rules**
+- Phone speaker first. Meaning lives between 300 Hz and 9 kHz; the sub is a bonus for headphones. Every low sound carries a mid-range layer a phone can play (the heartbeat's knock, the dread hit's slam).
+- Every sound is calibrated to the same loudness through a phone speaker at 0 dB (`REF`, -18 dB), so a cue's gain states intent: musical moments +2 to +4, body sounds 0 to +2, paper and pen -2 to -8, moves -3 to -11.
+- Nothing is louder than the logo. Dread is tension, never a jump scare.
+- Master: -14 LUFS integrated, true peak -1.5 dB (two-pass loudnorm), AAC 192 kbps, 48 kHz. That is what TikTok, Reels and X play at.
+
+**Cue sheets.** A film keeps its sound next to its animation timeline, as `window.SOUND` in the composition (`marketing/teaser/*.html`):
+`{beds: [{name, from, to, ...}], cues: [[time, sound, gainDb, pan, {params}], ...]}`.
+`node marketing/teaser/render.js word:viimeistaan tall` renders the film with its sound; add `audio` to re-score an existing MP4 without re-rendering frames. `python3 marketing/sound/opas_sound.py list` prints the library.
+
+**Don't**
+- Put trending or copyrighted music in our own files. If a post needs a platform sound, add it inside the app from the commercial library (business accounts can't use the general one).
+- Autoplay sound on the website. Films start muted; sound starts only when the reader taps the sound button.
+- Make the sound the only carrier of meaning. Everything heard is also seen.
