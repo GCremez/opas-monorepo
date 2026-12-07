@@ -180,10 +180,27 @@ Go/no-go stays as the launch plan sets it: **if testers aren't "very disappointe
 
 ## 10. Next actions
 
-- [ ] Review the new homepage, merge, and deploy (GitHub Pages serves `docs/`).
-- [ ] Post the teaser: `docs/media/opas-teaser-vertical.mp4` (Reels, TikTok, Shorts) and `opas-teaser-square.mp4` (LinkedIn, feeds). Add trending audio in each app.
+- [x] Review the new homepage, merge, and deploy (GitHub Pages serves `docs/`). Live since 7 December 2026.
+- [x] Post the teaser on TikTok, Instagram Reels and X (7 December 2026).
+- [x] Build the word-film template (`marketing/teaser/word.html`) and render the first four: viimeistään, toistaiseksi, jäännösvero, oikaisuvaatimus.
+- [x] Build the "Letter of the week" template (`marketing/teaser/letter.html`) and render the first one (a Migri supplement request).
+- [x] Schedule the first five films in Buffer, one a day per channel.
+- [ ] Add trending audio to the TikTok and Reels posts in each app (the renders are silent on purpose).
 - [ ] Add the PostHog events in §3.2 to the homepage.
-- [ ] Build `word.html` in the teaser pipeline and render the first 16 word videos.
-- [ ] Publish the 16 glossary pages.
+- [ ] Render the next 12 word films. Add a word to `WORDS` in `word.html`, check its meaning against a dictionary or the authority's page, then run `node marketing/teaser/render.js word:<id> tall` and `square`.
+- [ ] Publish the glossary pages, starting with the words that already have films.
 - [ ] Draft and send the first 8 outreach emails (5 student unions, 3 employers).
 - [ ] Prepare a press kit at `/press/` (film, stills, fact sheet, founder bio).
+
+### Films so far
+
+| Film | Vertical (TikTok, Reels) | Square (X, feeds) |
+|---|---|---|
+| Teaser, 23s | `docs/media/opas-teaser-vertical.mp4` | `docs/media/opas-teaser-square.mp4` |
+| Word: viimeistään, 12s | `docs/media/opas-word-viimeistaan-vertical.mp4` | `…-square.mp4` |
+| Word: toistaiseksi, 12s | `docs/media/opas-word-toistaiseksi-vertical.mp4` | `…-square.mp4` |
+| Word: jäännösvero, 12s | `docs/media/opas-word-jaannosvero-vertical.mp4` | `…-square.mp4` |
+| Word: oikaisuvaatimus, 12s | `docs/media/opas-word-oikaisuvaatimus-vertical.mp4` | `…-square.mp4` |
+| Letter of the week: Migri supplement request, 19s | `docs/media/opas-letter-migri-vertical.mp4` | `…-square.mp4` |
+
+Every film is also served at `https://getopas.app/media/<file>`, which is the link Buffer downloads from.

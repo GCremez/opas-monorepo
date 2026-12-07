@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opas · a Finnish word you'll stop fearing · composition</title>
+<!--
+  "A Finnish word you'll stop fearing": one short film per word, from the WORDS data below.
+  Deterministic like teaser.html: window.render(t), t in seconds (0 … DURATION).
+  ?w=viimeistaan picks the word, ?f=tall (1080×1920) or ?f=square (1080×1080), &t=8 freezes a moment.
+  Render: node marketing/teaser/render.js word:viimeistaan tall
+  Every meaning here was checked against a dictionary or the authority's own English page.
+  Cite the source in the post caption, never in the film.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16150e;--ecru:#ece6d8;--ecru3:#948e81;--paper:#f2ede2;--sheet:#fbf8f1;--surface:#eae3d3;--fg:#211e16;--soft:#4c473c;--muted:#666054;--pine:#35503f;--ochre:#835817;--gold:#d8a552;--brick:#9c3a2c;
+  --display:'Newsreader',Georgia,serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--ink);font-family:var(--body);color:var(--ecru)}
+.L{position:absolute;will-change:transform,opacity}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;z-index:50;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#paperbg{inset:0;background:var(--paper)}
+#vig{inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.7) 100%)}
+#from{left:7vmin;top:7vmin;font:500 2.6vmin var(--mono);color:var(--ecru3);letter-spacing:.02em;display:flex;align-items:center;gap:1.4vmin}
+#from i{width:1.3vmin;height:1.3vmin;border-radius:50%;background:var(--gold)}
+/* the letter fragment */
+#frag{left:9vmin;right:9vmin;background:var(--sheet);color:var(--fg);border-radius:1vmin;padding:5vmin 5.4vmin;font:400 4.5vmin/1.45 var(--display);box-shadow:0 5vmin 8vmin -3vmin rgba(0,0,0,.6)}
+#frag .k{display:block;margin-bottom:2.2vmin;font:600 2.1vmin var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#frag w{position:relative;font-weight:500;background:linear-gradient(var(--gold),var(--gold)) 0 100%/var(--u,0%) .55vmin no-repeat;padding-bottom:.2vmin}
+#big{left:50%;top:0;font:italic 400 15vmin/1 var(--display);letter-spacing:-.035em;white-space:nowrap;transform-origin:50% 50%}
+.cap{left:0;right:0;text-align:center;font:500 6vmin/1.08 var(--display);letter-spacing:-.03em;color:var(--ecru);padding:0 8vmin;text-shadow:0 0 3vmin rgba(0,0,0,.9);z-index:30}
+.cap em{font-style:italic;color:var(--gold)}
+/* the answer */
+#col{left:8vmin;right:8vmin;display:flex;flex-direction:column;color:var(--fg)}
+#word{align-self:flex-start;font:italic 400 11vmin/1 var(--display);letter-spacing:-.035em;visibility:hidden;white-space:nowrap}
+#rule{height:.3vmin;background:var(--fg);transform-origin:left}
+#meanlab{font:500 2.5vmin var(--mono);color:var(--muted);letter-spacing:.04em}
+#mean{font:500 8.2vmin/1.02 var(--display);letter-spacing:-.035em;margin-top:1vmin}
+#note{font:400 4vmin/1.4 var(--display);color:var(--soft);max-width:80vmin}
+#en{background:var(--sheet);border-radius:1.4vmin;padding:3.6vmin 4.2vmin;box-shadow:0 2.4vmin 5vmin -2.4vmin rgba(33,30,22,.28),0 0 0 .15vmin rgba(33,30,22,.08)}
+#en .k{display:block;margin-bottom:1.4vmin;font:500 2.2vmin var(--mono);color:var(--pine)}
+#en p{font:400 4.1vmin/1.4 var(--display)}
+#en w{background:linear-gradient(rgba(53,80,63,.16),rgba(53,80,63,.16)) 0 0/var(--h,0%) 100% no-repeat;box-shadow:inset 0 -.45vmin 0 rgba(53,80,63,.55);border-radius:.3vmin}
+#slotrow{display:flex;flex-wrap:wrap;align-items:center;gap:2vmin 3vmin}
+#chip{display:inline-flex;flex-direction:column;gap:.6vmin;padding:2.4vmin 3.4vmin;border-radius:1.8vmin;background:var(--surface);box-shadow:0 1.6vmin 3vmin -1.4vmin rgba(33,30,22,.35),0 0 0 .15vmin rgba(33,30,22,.1);transform-origin:50% 50%}
+#chip b{font:500 4vmin var(--mono);letter-spacing:-.02em;white-space:nowrap}
+#chip span{font:500 2.6vmin var(--body);color:var(--soft)}
+#rem{font:500 2.5vmin var(--mono);color:var(--muted);white-space:nowrap}
+/* tall: the same column, set larger to fill a 9:16 frame */
+.tall #word{font-size:13.5vmin}.tall #meanlab{font-size:3vmin}.tall #mean{font-size:10.5vmin}.tall #note{font-size:5vmin;max-width:none}
+.tall #en{padding:4.6vmin 5vmin}.tall #en .k{font-size:2.8vmin}.tall #en p{font-size:5vmin}.tall #chip{padding:3vmin 4.2vmin}.tall #chip b{font-size:5vmin}.tall #chip span{font-size:3.2vmin}.tall #rem{font-size:3vmin}
+/* end card */
+#end{inset:0;display:grid;place-items:center;align-content:center;text-align:center;color:var(--fg);padding:0 8vmin}
+#end svg{width:17vmin;height:17vmin}
+#end .word{font:500 19vmin/.9 var(--display);letter-spacing:-.06em;margin-top:2vmin}
+#end .line{font:400 5vmin/1.2 var(--display);color:var(--soft);margin-top:3vmin}
+#end .line em{color:var(--pine)}
+#end .pill{display:inline-flex;align-items:center;gap:1.6vmin;margin-top:5vmin;padding:2.2vmin 4.2vmin;border-radius:999px;background:var(--fg);color:var(--paper);font:600 3.4vmin var(--body)}
+#end .pill i{width:1.6vmin;height:1.6vmin;border-radius:50%;background:var(--gold)}
+#end .fine{margin-top:2.6vmin;font:400 2.3vmin var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="L" id="paperbg" style="opacity:0"></div>
+  <div class="L" id="vig"></div>
+  <div class="L" id="from"><i></i><span id="fromt"></span></div>
+  <div class="L" id="frag" lang="fi"><span class="k" id="fragk"></span><span id="fragt"></span></div>
+  <div class="L cap" id="c1">This word is in <em>your letter.</em></div>
+  <div class="L cap" id="c2">Do you know what it <em>asks of you?</em></div>
+  <div class="L" id="col">
+    <div id="word" lang="fi"></div>
+    <div id="rule"></div>
+    <div id="meanlab">means</div>
+    <div id="mean"></div>
+    <div id="note"></div>
+    <div id="en"><span class="k">In plain English</span><p id="ent"></p></div>
+    <div id="slotrow"><div id="slot"><div id="chip"><b id="chipk"></b><span id="chipv"></span></div></div><span id="rem"></span></div>
+  </div>
+  <div class="L" id="big" lang="fi"></div>
+  <div class="L" id="end">
+    <svg viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="56" stroke="#35503f" stroke-width="3"/><circle cx="70" cy="70" r="43" stroke="#cdbfa6" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="70" cy="26" r="9" fill="#35503f"/><circle cx="108" cy="92" r="9" fill="#835817"/><circle cx="32" cy="92" r="9" fill="#9c3a2c"/></svg>
+    <div class="word">Opas</div>
+    <div class="line">A Finnish word you'll <em>stop fearing.</em></div>
+    <div><span class="pill"><i></i>Join the waitlist · getopas.app</span></div>
+    <div class="fine">Every Finnish letter, explained in plain English.</div>
+  </div>
+  <div id="grain"></div>
+</div>
+<script>
+(function(){
+/* The words. <w> marks the word in the Finnish line and the plain-English phrase it becomes.
+   Sources (for captions): viimeistään and toistaiseksi are dictionary meanings;
+   jäännösvero: vero.fi/en/individuals/payments/back-taxes/payment-instructions/ ;
+   oikaisuvaatimus: kela.fi/appeal-procedure */
+var WORDS={
+  viimeistaan:{word:'viimeistään',from:'From a Kela letter',k:'Kela · Päätös',
+    fi:'Ilmoita tulojesi muutokset ja lähetä palkkatodistus <w>viimeistään</w> 30.11.2026.',
+    mean:'at the latest.',note:'The date right after it is your last day to act. Not a target. A deadline.',
+    en:'Report income changes and send a payslip <w>by 30 November 2026 at the latest</w>.',chip:['30 Nov','send a payslip to Kela'],cc:'#835817',rem:'→ in your reminders'},
+  toistaiseksi:{word:'toistaiseksi',from:'From a Kela decision',k:'Kela · Päätös',
+    fi:'Kela on myöntänyt sinulle asumistukea 1.4.2026 alkaen. Päätös on voimassa <w>toistaiseksi</w>.',
+    mean:'until further notice.',note:'A dictionary says “for now”. In a decision it means no end date is set.',
+    en:'Kela approved your housing allowance from 1 April 2026. It is valid <w>with no end date</w>.',chip:['No end date','valid until something changes'],cc:'#35503f',rem:'→ nothing to do now'},
+  jaannosvero:{word:'jäännösvero',from:'From a Vero tax decision',k:'Verohallinto · Verotuspäätös',
+    fi:'Sinulle on määrätty <w>jäännösveroa</w> 412,50 euroa.',
+    mean:'back tax.',note:'Too little tax was taken from your pay, so you owe the difference. Over €170 is split into two payments.',
+    en:'You owe <w>€412.50 in back tax</w> for last year.',chip:['€412.50','two payments, by the due dates'],cc:'#835817',rem:'→ in your reminders'},
+  oikaisuvaatimus:{word:'oikaisuvaatimus',from:'From a Kela decision',k:'Kela · Muutoksenhaku',
+    fi:'Jos olet tyytymätön päätökseen, voit tehdä <w>oikaisuvaatimuksen</w>.',
+    mean:'a request to change the decision.',note:'Your right to say “this is wrong”. Nothing to do unless you disagree. The letter tells you how long you have.',
+    en:'If you disagree with the decision, you can <w>ask Kela to change it</w>.',chip:['If you disagree','the deadline is on the letter'],cc:'#35503f',rem:'→ only if you need it'}
+};
+var DURATION=12.4;window.POSTER=8.9;
+var q=new URLSearchParams(location.search),D=WORDS[q.get('w')||'viimeistaan']||WORDS.viimeistaan;
+var W=innerWidth,H=innerHeight,VM=Math.min(W,H)/100,tall=H>W*1.3;
+function $(s){return document.querySelector(s)}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function seg(t,a,b){return clamp((t-a)/(b-a),0,1)}
+function eo(x){return 1-Math.pow(1-x,3)}
+function eo5(x){return 1-Math.pow(1-x,5)}
+function eio(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function back(x){var c1=1.4,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}
+function lerp(a,b,t){return a+(b-a)*t}
+function css(el,o){for(var k in o)el.style[k]=o[k]}
+function life(t,a,b,rin,rout){rin=rin||.5;rout=rout||.35;return Math.min(eo(seg(t,a,a+rin)),1-seg(t,b-rout,b))}
+function mix(c1,c2,t){return 'rgb('+[0,1,2].map(function(i){return Math.round(lerp(c1[i],c2[i],t))}).join(',')+')'}
+/* fill */
+$('#fromt').textContent=D.from;$('#fragk').textContent=D.k;
+$('#fragt').innerHTML=D.fi;$('#ent').innerHTML=D.en;
+$('#big').textContent=D.word;$('#word').textContent=D.word;
+$('#mean').textContent=D.mean;$('#note').textContent=D.note;
+$('#chipk').textContent=D.chip[0];$('#rem').textContent=D.rem;$('#chipk').style.color=D.cc;$('#chipv').textContent=D.chip[1];
+/* layout per format */
+var frag=$('#frag'),col=$('#col'),big=$('#big'),fw=$('#frag w'),ew=$('#en w');
+css(frag,{top:tall?'24%':'17%'});
+if(tall)$('#stage').classList.add('tall');
+css(col,{gap:(tall?5:2.3)*VM+'px'});
+if(!tall){$('#note').style.fontSize='3.6vmin';$('#en p').style.fontSize='3.7vmin';$('#mean').style.fontSize='7.4vmin'}
+$('#c1').style.top=$('#c2').style.top=tall?'76%':'80%';
+var BIGF=15*VM,cy=tall?.55:.6,WF=(tall?13.5:11)*VM;
+function rc(el){var r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}}
+var GOLD=[216,165,82],PINE=[53,80,63];
+function render(t){
+  col.style.top=Math.max(5*VM,(H-col.offsetHeight)/2-(tall?3:0)*VM)+'px';
+  /* ── 1 · the word in the letter (0 – 4) ── */
+  css($('#from'),{opacity:life(t,.15,4.3,.5,.4)});
+  var fin=eo5(seg(t,.25,1.1)),fdim=seg(t,2.0,2.8),fout=seg(t,3.9,4.3);
+  css(frag,{opacity:fin*(1-fout),transform:'translateY('+((1-fin)*8*VM)+'px) rotate('+lerp(-3.5,-1.5,fin)+'deg)',filter:'brightness('+lerp(1,.42,fdim).toFixed(3)+') blur('+(fdim*2.2).toFixed(2)+'px)'});
+  frag.style.setProperty('--u',(eio(seg(t,1.2,1.75))*100).toFixed(1)+'%');
+  var lift=eio(seg(t,1.95,2.85));fw.style.color=lift>.02?'transparent':'';
+  css($('#c1'),{opacity:life(t,.55,2.25,.5,.3),transform:'translateY('+((1-eo(seg(t,.55,1.2)))*3*VM)+'px)'});
+  css($('#c2'),{opacity:life(t,2.45,4.0,.5,.3),transform:'translateY('+((1-eo(seg(t,2.45,3.1)))*3*VM)+'px)'});
+  css($('#vig'),{opacity:1-seg(t,4.0,4.4)});
+  /* ── 2 · the light comes on, the word moves to the top (4 – 4.9) ── */
+  css($('#paperbg'),{opacity:seg(t,4.0,4.35)});
+  var center={x:W/2,y:H*cy},start=rc(fw),target=rc($('#word'));
+  var s0=(parseFloat(getComputedStyle(fw).fontSize)/BIGF),s2=WF/BIGF,mv=eio(seg(t,4.05,4.95));
+  var x,y,s;
+  if(t<4.05){x=lerp(start.x,center.x,lift);y=lerp(start.y,center.y,lift);s=lerp(s0,1,lift)}
+  else{x=lerp(center.x,target.x,mv);y=lerp(center.y,target.y,mv);s=lerp(1,s2,mv)}
+  var jit=t>2.85&&t<4.05?Math.sin(t*31)*.12*VM:0;
+  css(big,{opacity:t<1.95?0:1,color:mix(GOLD,PINE,seg(t,4.0,4.5)),transform:'translate('+(x-W/2+jit)+'px,'+(y-BIGF/2)+'px) translateX(-50%) scale('+s.toFixed(4)+')'});
+  /* ── 3 · what it means (4.7 – 9.8) ── */
+  var cout=seg(t,9.8,10.2);
+  css(col,{opacity:1-cout,transform:'translateY('+(-cout*2*VM)+'px)'});
+  css(big,{opacity:(t<1.95?0:1)*(1-cout)});
+  $('#rule').style.transform='scaleX('+eio(seg(t,4.7,5.3))+')';
+  function up(el,a,d){var e=eo(seg(t,a,a+(d||.6)));css(el,{opacity:e,transform:'translateY('+((1-e)*3*VM)+'px)'})}
+  up($('#meanlab'),4.85);
+  var m=$('#mean'),mw=eio(seg(t,5.0,5.8));css(m,{clipPath:'inset(-10% '+((1-mw)*100).toFixed(1)+'% -10% 0)'});
+  up($('#note'),5.9,.7);up($('#en'),6.7,.7);
+  ew.style.setProperty('--h',(eio(seg(t,7.3,7.9))*100).toFixed(1)+'%');
+  /* chip flies out of the plain-English phrase into its slot */
+  var chip=$('#chip'),cf=eio(seg(t,7.9,8.7)),from=rc(ew),slot=rc($('#slot'));
+  css(chip,{opacity:t<7.9?0:Math.min(1,seg(t,7.9,8.1)*1.5),transform:'translate('+((from.x-slot.x)*(1-cf))+'px,'+((from.y-slot.y)*(1-cf))+'px) scale('+lerp(.55,1,back(cf)).toFixed(4)+') rotate('+lerp(-6,-1.5,cf)+'deg)'});
+  css($('#rem'),{opacity:eo(seg(t,8.6,9.1))});
+  /* ── 4 · end card (10.2 – 12.4) ── */
+  var ein=eo(seg(t,10.2,11));
+  css($('#end'),{opacity:ein,transform:'scale('+lerp(.96,1,ein)+')'});
+  Array.prototype.forEach.call(document.querySelectorAll('#end > *'),function(el,i){var e=eo(seg(t,10.3+i*.14,11+i*.14));css(el,{opacity:e,transform:'translateY('+((1-e)*3*VM)+'px)'})});
+}
+window.render=render;window.DURATION=DURATION;
+if(q.get('t')!==null){document.fonts.ready.then(function(){render(+q.get('t'))})}
+else if(!q.get('capture')){var t0=performance.now();(function loop(n){render(((n-t0)/1000)%DURATION);requestAnimationFrame(loop)})(t0)}
+else render(0);
+})();
+</script>
+</body>
+</html>

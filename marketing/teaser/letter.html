@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opas · letter of the week · composition</title>
+<!--
+  "Letter of the week": one example letter, read the way Opas reads it.
+  Dread → hidden → light → decoded → a to-do list. Data in LETTERS below; ?l=migri picks one.
+  Deterministic like teaser.html: window.render(t). ?f=tall|square, &t=14 freezes a moment.
+  Render: node marketing/teaser/render.js letter:migri tall
+  Letters are fictional examples with made-up people. Facts behind them go in the post caption with a source.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16150e;--ecru:#ece6d8;--ecru3:#948e81;--paper:#f2ede2;--sheet:#fbf8f1;--surface:#eae3d3;--fg:#211e16;--soft:#4c473c;--muted:#666054;--pine:#35503f;--ochre:#835817;--gold:#d8a552;--brick:#9c3a2c;
+  --display:'Newsreader',Georgia,serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--ink);font-family:var(--body);color:var(--ecru)}
+.L{position:absolute;will-change:transform,opacity}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;z-index:50;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#paperbg{inset:0;background:var(--paper)}
+#vig{inset:0;z-index:5;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.72) 100%)}
+#stamp{left:7vmin;top:6vmin;z-index:6;font:500 2.6vmin var(--mono);color:var(--ecru3);display:flex;align-items:center;gap:1.4vmin}
+#stamp i{width:1.3vmin;height:1.3vmin;border-radius:50%;background:var(--gold)}
+/* the letter */
+.sheet{left:0;top:0;transform-origin:0 0;background:var(--sheet);color:var(--fg);container-type:inline-size;border-radius:.8cqw;padding:7cqw 7cqw 5cqw;font:400 3cqw/1.5 var(--display);box-shadow:0 6vmin 9vmin -4vmin rgba(0,0,0,.55)}
+.sheet .lh{display:flex;justify-content:space-between;padding-bottom:3cqw;border-bottom:.3cqw solid var(--fg)}
+.sheet .org b{display:block;font:700 6.4cqw/1 var(--body);letter-spacing:-.04em}
+.sheet .org span{display:block;margin-top:1.2cqw;font:500 2cqw/1.35 var(--body);color:var(--muted)}
+.sheet .meta{display:grid;grid-template-columns:auto auto;gap:.5cqw 2.6cqw;font:400 2cqw/1.5 var(--mono);color:var(--muted);text-align:right;align-content:start}
+.sheet .meta b{font-weight:500;color:var(--fg)}
+.sheet .to{display:grid;justify-items:start;margin:4.4cqw 0;font:400 2.5cqw/1.55 var(--body)}
+.sheet .to span{position:relative}
+.sheet .to span::after{content:"";position:absolute;inset:-.2cqw -.8cqw;background:var(--fg);border-radius:.3cqw;transform-origin:left;transform:scaleX(var(--b,0))}
+.sheet .dual{display:grid;margin-bottom:2.8cqw}
+.sheet .dual>*{grid-area:1/1}
+.sheet .ttl{font:600 2.4cqw var(--body);letter-spacing:.11em;text-transform:uppercase}
+.sheet m{border-radius:.4cqw;background:linear-gradient(var(--hl,rgba(53,80,63,.16)),var(--hl,rgba(53,80,63,.16))) 0 0/var(--h,0%) 100% no-repeat;box-shadow:inset 0 -.35cqw 0 rgba(53,80,63,calc(var(--h-a,0)))}
+.sheet m.d{--hl:rgba(131,88,23,.18)}
+/* captions */
+.cap{left:0;right:0;z-index:30;text-align:center;font:500 6.2vmin/1.08 var(--display);letter-spacing:-.03em;color:var(--ecru);padding:0 8vmin;text-shadow:0 0 3vmin rgba(0,0,0,.9),0 0 6vmin rgba(0,0,0,.6)}
+.cap em{font-style:italic;color:var(--gold)}
+.cap.dark{color:var(--fg);text-shadow:none;font-size:7.4vmin}
+.cap.dark em{color:var(--pine)}
+/* the to-do list */
+#todo{z-index:8;display:flex;flex-direction:column;gap:2.2vmin}
+#todo .lab{font:500 2.5vmin var(--mono);color:var(--pine);margin-bottom:.4vmin}
+.chip{display:flex;flex-direction:column;gap:.6vmin;padding:2.4vmin 3.2vmin;border-radius:1.8vmin;background:var(--surface);box-shadow:0 1.6vmin 3vmin -1.4vmin rgba(33,30,22,.35),0 0 0 .15vmin rgba(33,30,22,.1);transform-origin:50% 50%}
+.chip b{font:500 4vmin var(--mono);letter-spacing:-.02em;white-space:nowrap}
+.chip span{font:500 2.6vmin/1.3 var(--body);color:var(--soft)}
+.tall .chip{padding:2.8vmin 3.8vmin}.tall .chip b{font-size:4.6vmin}.tall .chip span{font-size:3vmin}.tall #todo .lab{font-size:2.9vmin}
+/* end card */
+#end{inset:0;z-index:40;display:grid;place-items:center;align-content:center;text-align:center;color:var(--fg);padding:0 8vmin}
+#end .lw{font:500 2.6vmin var(--mono);color:var(--muted);margin-bottom:3vmin}
+#end svg{width:17vmin;height:17vmin}
+#end .word{font:500 19vmin/.9 var(--display);letter-spacing:-.06em;margin-top:2vmin}
+#end .line{font:400 5vmin/1.2 var(--display);color:var(--soft);margin-top:3vmin}
+#end .line em{color:var(--pine)}
+#end .pill{display:inline-flex;align-items:center;gap:1.6vmin;margin-top:5vmin;padding:2.2vmin 4.2vmin;border-radius:999px;background:var(--fg);color:var(--paper);font:600 3.4vmin var(--body)}
+#end .pill i{width:1.6vmin;height:1.6vmin;border-radius:50%;background:var(--gold)}
+#end .fine{margin-top:2.6vmin;font:400 2.3vmin var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="L" id="paperbg" style="opacity:0"></div>
+  <div class="L" id="stamp"><i></i><span>Letter of the week</span></div>
+  <div class="L sheet" id="letter"></div>
+  <div class="L" id="vig"></div>
+  <div class="L cap" id="c1"></div>
+  <div class="L cap" id="c2"></div>
+  <div class="L cap" id="c3"></div>
+  <div class="L" id="todo"><span class="lab">What to do</span></div>
+  <div class="L cap dark" id="c4"></div>
+  <div class="L" id="end">
+    <div class="lw">Letter of the week</div>
+    <svg viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="56" stroke="#35503f" stroke-width="3"/><circle cx="70" cy="70" r="43" stroke="#cdbfa6" stroke-width="3.5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="70" cy="26" r="9" fill="#35503f"/><circle cx="108" cy="92" r="9" fill="#835817"/><circle cx="32" cy="92" r="9" fill="#9c3a2c"/></svg>
+    <div class="word">Opas</div>
+    <div class="line">Most letters are fine. <em>Now you can tell which.</em></div>
+    <div><span class="pill"><i></i>Join the waitlist · getopas.app</span></div>
+    <div class="fine" id="fine"></div>
+  </div>
+  <div id="grain"></div>
+</div>
+<script>
+(function(){
+/* Letters. Paragraphs are [Finnish, plain English]; <m> marks what a chip is made from (class d = a date).
+   chips[i].m is the index of the <m> in reading order that the chip flies out of.
+   migri: fact checked against migri.fi/en/answering-a-request-for-additional-information
+   (miss the deadline and a decision can be made on the application as it stands). */
+var LETTERS={
+  migri:{org:'Migri',sub:'Maahanmuuttovirasto<br>Migrationsverket',
+    meta:[['Päivämäärä','2.12.2026'],['Asia','Jatkolupa'],['Sivu','1 (1)']],
+    to:['Ana Souza','Hämeenkatu 14 A 3','33100 TAMPERE'],
+    title:['Täydennyspyyntö','A request for more documents'],
+    paras:[
+      ['Olet hakenut jatkolupaa työn perusteella. Hakemuksesi käsittely on kesken.',
+       'You applied to extend your residence permit for work. Your application is <m>still being processed</m>.'],
+      ['Pyydämme sinua toimittamaan palkkalaskelmat ajalta 1.9.–30.11.2026 sekä voimassa olevan työsopimuksen.',
+       'Please send <m>your payslips from 1 Sep to 30 Nov 2026</m> and <m>your current employment contract</m>.'],
+      ['Toimita selvitykset sähköisessä asiointipalvelussa viimeistään 16.12.2026.',
+       'Send them through the online service <m class="d">by 16 December 2026</m> at the latest.'],
+      ['Jos et toimita pyydettyjä selvityksiä määräaikaan mennessä, hakemukseesi voidaan tehdä päätös.',
+       'If you don’t send them by then, Migri can <m>decide your application without them</m>.']],
+    chips:[{m:3,k:'16 Dec',v:'send the documents to Migri',c:'#835817'},{m:1,k:'Payslips',v:'1 Sep – 30 Nov 2026',c:'#35503f'},{m:2,k:'Contract',v:'your current one',c:'#35503f'}],
+    caps:['A letter from <em>Migri.</em>','Is your permit <em>in trouble?</em>','First, Opas <em>hides you.</em>','Not a rejection.<br><em>A to-do list.</em>'],
+    fine:'Example letter · Not affiliated with Migri'}
+};
+var DURATION=19.4;window.POSTER=15;
+var q=new URLSearchParams(location.search),D=LETTERS[q.get('l')||'migri']||LETTERS.migri;
+var W=innerWidth,H=innerHeight,VM=Math.min(W,H)/100,tall=H>W*1.3;
+function $(s){return document.querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function seg(t,a,b){return clamp((t-a)/(b-a),0,1)}
+function eo(x){return 1-Math.pow(1-x,3)}
+function eo5(x){return 1-Math.pow(1-x,5)}
+function eio(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function back(x){var c1=1.4,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}
+function lerp(a,b,t){return a+(b-a)*t}
+function css(el,o){for(var k in o)el.style[k]=o[k]}
+function life(t,a,b,rin,rout){rin=rin||.5;rout=rout||.35;return Math.min(eo(seg(t,a,a+rin)),1-seg(t,b-rout,b))}
+function rc(el){var r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+/* build the letter */
+var L=$('#letter');
+L.innerHTML='<div class="lh"><div class="org"><b>'+D.org+'</b><span>'+D.sub+'</span></div><div class="meta">'+D.meta.map(function(p){return '<span>'+p[0]+'</span><b>'+p[1]+'</b>'}).join('')+'</div></div>'+
+  '<div class="to">'+D.to.map(function(s){return '<span>'+s+'</span>'}).join('')+'</div>'+
+  '<div class="dual"><p class="ttl fi" lang="fi">'+D.title[0]+'</p><p class="ttl en">'+D.title[1]+'</p></div>'+
+  D.paras.map(function(p){return '<div class="dual"><p class="fi" lang="fi">'+p[0]+'</p><p class="en">'+p[1]+'</p></div>'}).join('');
+var duals=$$('.dual',L),marks=$$('m',L),tos=$$('.to span',L);
+var todo=$('#todo');
+D.chips.forEach(function(c){var d=document.createElement('div');d.className='slot';d.innerHTML='<div class="chip"><b style="color:'+c.c+'">'+c.k+'</b><span>'+c.v+'</span></div>';todo.appendChild(d)});
+var chips=$$('.chip',todo);
+['#c1','#c2','#c3','#c4'].forEach(function(s,i){$(s).innerHTML=D.caps[i]});
+$('#fine').textContent=D.fine;
+if(tall)$('#stage').classList.add('tall');
+/* layout */
+var LW=(tall?90:66)*VM;L.style.width=LW+'px';
+/* body text is sized for a phone screen, not for realism: big enough to read in the feed */
+L.style.fontSize=(tall?3.5:2.75)*VM+'px';
+css(todo,tall?{left:'8vmin',right:'8vmin'}:{left:'57vmin',right:'5vmin',top:'7vmin'});
+$('#c1').style.top=$('#c2').style.top=$('#c3').style.top=tall?'80%':'82%';
+$('#c4').style.top=tall?'84%':'72%';
+function render(t){
+  var LH=L.offsetHeight;
+  /* where the letter sits: centred, then parked to make room for the to-do list */
+  var x0=(W-LW)/2,y0=(H-LH)/2-(tall?9:0)*VM,s1=tall?.74:.7;
+  var x1=tall?(W-LW*s1)/2:5*VM,y1=tall?H*.045:5*VM;
+  if(tall)todo.style.top=(y1+LH*s1+4*VM)+'px';
+  var park=eio(seg(t,11.4,12.3));
+  /* ── 1 · dread (0 – 3.9) ── */
+  css($('#stamp'),{opacity:life(t,.1,5.9,.5,.4)});
+  var lin=eo5(seg(t,.3,1.3)),dread=seg(t,2.1,2.9)*(1-seg(t,3.9,4.3));
+  var tremor=t>2.3&&t<3.9?Math.sin(t*37)*.18*VM:0;
+  var zoom=lerp(1,1.035,eio(seg(t,1.3,3.9)))*(1-park)+park*1;
+  var lx=lerp(x0,x1,park),ly=lerp(y0,y1,park)+(1-lin)*12*VM,ls=lerp(zoom,s1,park);
+  /* scale around the letter's centre while centred, around the corner once parked */
+  var cxo=(1-park)*LW*(1-ls)/2,cyo=(1-park)*LH*(1-ls)/2;
+  css(L,{opacity:lin*(1-seg(t,16.1,16.5)),transform:'translate('+(lx+cxo+tremor)+'px,'+(ly+cyo)+'px) scale('+ls.toFixed(4)+') rotate('+lerp(-4,-1.2,lin)*(1-park)+'deg)',
+    filter:'brightness('+lerp(1,.45,dread).toFixed(3)+') blur('+(dread*1.6).toFixed(2)+'px)',boxShadow:t>6?'0 3vmin 6vmin -3vmin rgba(33,30,22,.3)':''});
+  css($('#vig'),{opacity:1-seg(t,5.9,6.3)});
+  css($('#c1'),{opacity:life(t,.6,2.2,.5,.3),transform:'translateY('+((1-eo(seg(t,.6,1.2)))*3*VM)+'px)'});
+  css($('#c2'),{opacity:life(t,2.3,3.9,.5,.3),transform:'translateY('+((1-eo(seg(t,2.3,2.9)))*3*VM)+'px)'});
+  /* ── 2 · hidden first (4.1 – 5.9) ── */
+  tos.forEach(function(s,i){s.style.setProperty('--b',eio(seg(t,4.4+i*.25,4.8+i*.25)).toFixed(3))});
+  css($('#c3'),{opacity:life(t,4.2,5.8,.5,.3),transform:'translateY('+((1-eo(seg(t,4.2,4.8)))*3*VM)+'px)'});
+  /* ── 3 · the light comes on, the letter turns into English (5.9 – 11.2) ── */
+  css($('#paperbg'),{opacity:seg(t,5.9,6.3)});
+  duals.forEach(function(d,i){var a=i===0?6.4:6.4+i*1.05,e=eio(seg(t,a,a+.7));
+    css(d.children[0],{opacity:1-e,filter:'blur('+(e*4).toFixed(2)+'px)'});
+    css(d.children[1],{opacity:e,filter:'blur('+((1-e)*4).toFixed(2)+'px)',transform:'translateY('+((1-e)*.8*VM)+'px)'})});
+  marks.forEach(function(m){var d=m.closest('.dual'),i=duals.indexOf(d),a=6.4+i*1.05+.75,e=eio(seg(t,a,a+.5));m.style.setProperty('--h',(e*100).toFixed(1)+'%');m.style.setProperty('--h-a',(e*.5).toFixed(3))});
+  /* ── 4 · a to-do list (11.4 – 16.1) ── */
+  var tin=seg(t,12.0,12.5),tout=seg(t,16.1,16.5);
+  css($('#todo .lab'),{opacity:eo(tin)*(1-tout)});
+  chips.forEach(function(c,i){var a=12.25+i*.35,f=eio(seg(t,a,a+.8)),from=rc(marks[D.chips[i].m]),slot=rc(c.parentNode);
+    css(c,{opacity:(t<a?0:Math.min(1,seg(t,a,a+.2)*1.5))*(1-tout),transform:'translate('+((from.x-slot.x)*(1-f))+'px,'+((from.y-slot.y)*(1-f))+'px) scale('+lerp(.5,1,back(f)).toFixed(4)+') rotate('+lerp(-7,(i%2?1.2:-1.2),f)+'deg)'})});
+  css($('#c4'),{opacity:life(t,13.6,16.2,.6,.3),transform:'translateY('+((1-eo(seg(t,13.6,14.3)))*3*VM)+'px)'});
+  /* ── 5 · end card (16.4 – 19.4) ── */
+  var ein=eo(seg(t,16.4,17.2));
+  css($('#end'),{opacity:ein,transform:'scale('+lerp(.96,1,ein)+')'});
+  $$('#end > *').forEach(function(el,i){var e=eo(seg(t,16.5+i*.13,17.2+i*.13));css(el,{opacity:e,transform:'translateY('+((1-e)*3*VM)+'px)'})});
+}
+window.render=render;window.DURATION=DURATION;
+if(q.get('t')!==null){document.fonts.ready.then(function(){render(+q.get('t'))})}
+else if(!q.get('capture')){var t0=performance.now();(function loop(n){render(((n-t0)/1000)%DURATION);requestAnimationFrame(loop)})(t0)}
+else render(0);
+})();
+</script>
+</body>
+</html>
