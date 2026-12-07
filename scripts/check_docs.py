@@ -231,6 +231,8 @@ def check_sitemap(pages: list[Path]) -> None:
         rel = page.relative_to(DOCS).as_posix()
         if rel == "404.html" or rel.startswith("subscription/"):
             continue  # the 404 page and checkout returns are noindex
+        if re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', page.read_text(encoding="utf-8")):
+            continue  # internal pages such as the design Atlas stay out of search
         path = "/" if rel == "index.html" else f"/{rel[:-len('index.html')]}"
         if path not in listed:
             errors.append(f"sitemap.xml is missing {path}")
