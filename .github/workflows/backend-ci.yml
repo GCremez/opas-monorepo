@@ -6,9 +6,9 @@ on:
   push:
     branches: [main, develop]
     paths: ['opas-backend/**', '.github/workflows/backend-ci.yml']
+  # Every pull request to main, so the required checks always report (see detect-changes.yml).
   pull_request:
     branches: [main]
-    paths: ['opas-backend/**', '.github/workflows/backend-ci.yml']
   workflow_dispatch:
     inputs:
       deploy:
@@ -28,8 +28,17 @@ defaults:
     working-directory: opas-backend
 
 jobs:
+  changes:
+    uses: ./.github/workflows/detect-changes.yml
+    permissions:
+      pull-requests: read
+    with:
+      pattern: '^(opas-backend/|\.github/workflows/(backend-ci|detect-changes)\.yml$)'
+
   test:
     name: Test
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -66,7 +75,8 @@ jobs:
     name: Image builds (amd64, arm64)
     # Pushes and PRs: check the Dockerfile still builds for both servers we run on (x86
     # on AWS, ARM64 on the Oracle free server). Deploys build their own image below.
-    if: github.event_name != 'workflow_dispatch'
+    needs: changes
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
