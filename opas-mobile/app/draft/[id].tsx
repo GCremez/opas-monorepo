@@ -8,7 +8,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Button } from '../../src/components/ui/Button';
 import { AssemblyLoader } from '../../src/components/motion';
 import { ChevronLeftIcon } from '../../src/components/icons';
-import { generateDraftLetter } from '../../src/api/draftLetters';
+import { generateDraftLetter, draftFailureReason, type DraftFailure } from '../../src/api/draftLetters';
 import { usePremium } from '../../src/hooks/usePremium';
 import { useThemeColors } from '../../src/store/themeStore';
 import { CAN_PURCHASE } from '../../src/lib/billing';
@@ -25,18 +25,18 @@ export default function DraftLetterScreen() {
   const [includeOriginal, setIncludeOriginal] = useState(true);
   const [loading, setLoading] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<DraftFailure | null>(null);
   const [copied, setCopied] = useState(false);
 
   const handleGenerate = async () => {
     if (!id) return;
     setLoading(true);
-    setError(false);
+    setError(null);
     try {
       const result = await generateDraftLetter(id, { tone, includeOriginal });
       setDraft(result.content);
-    } catch {
-      setError(true);
+    } catch (e) {
+      setError(draftFailureReason(e));
     } finally {
       setLoading(false);
     }
@@ -131,8 +131,14 @@ export default function DraftLetterScreen() {
 
         {error && !loading && (
           <View className="items-center pt-12">
-            <Text className="font-serif text-prose text-danger text-center mb-4">{t('draftLetter.error')}</Text>
-            <Button variant="outline" onPress={handleGenerate}>{t('common.retry')}</Button>
+            <Text className="font-serif text-prose text-danger text-center mb-4">
+              {t(error === 'consent' ? 'draftLetter.error_consent' : error === 'limit' ? 'draftLetter.error_limit' : 'draftLetter.error')}
+            </Text>
+            {error !== 'limit' && (
+              <Button variant="outline" onPress={error === 'consent' ? () => router.push('/(tabs)/scan') : handleGenerate}>
+                {error === 'consent' ? t('draftLetter.open_scan') : t('common.retry')}
+              </Button>
+            )}
           </View>
         )}
 
