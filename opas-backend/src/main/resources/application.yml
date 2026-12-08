@@ -94,6 +94,10 @@ opas:
     # Beta: everyone can generate reply drafts, not only Premium. Set
     # DRAFTS_FREE_FOR_EVERYONE=false to put drafts back behind Premium.
     free-for-everyone: ${DRAFTS_FREE_FOR_EVERYONE:true}
+    # Output cap for one reply draft (thinking included). Far below opas.ai.max-tokens:
+    # the draft runs while the app waits on the request, and a letter needs only a few
+    # thousand tokens, so a smaller cap keeps it well inside the app's wait.
+    max-tokens: ${DRAFTS_MAX_TOKENS:8000}
   explanations:
     # Free explanations are in English; Premium gets the app language (launch plan §3).
     # EXPLANATIONS_ALL_LANGUAGES_FOR_EVERYONE=true gives everyone their app language.

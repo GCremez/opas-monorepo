@@ -77,10 +77,19 @@ public class ClaudeClient {
      * is the point: a letter must not be able to rewrite them.
      */
     public Reply complete(@org.springframework.lang.Nullable String system, String prompt) {
-        BetaMessage message = send(system, prompt, model, refusalFallback && !bedrock);
+        return complete(system, prompt, maxTokens);
+    }
+
+    /**
+     * As {@link #complete(String, String)}, with its own output cap. A reply draft is a
+     * single letter and runs while the app waits on the open request, so it gets a much
+     * smaller cap than a decode: the cap bounds how long the model can keep writing.
+     */
+    public Reply complete(@org.springframework.lang.Nullable String system, String prompt, long maxTokens) {
+        BetaMessage message = send(system, prompt, model, refusalFallback && !bedrock, maxTokens);
         if (isRefusal(message) && bedrock && refusalFallback && fallbackModel != null) {
             log.info("Claude declined on {}; retrying once on {}", model, fallbackModel);
-            message = send(system, prompt, fallbackModel, false);
+            message = send(system, prompt, fallbackModel, false, maxTokens);
         }
 
         BetaStopReason stop = message.stopReason().orElse(null);
@@ -100,7 +109,7 @@ public class ClaudeClient {
     }
 
     private BetaMessage send(@org.springframework.lang.Nullable String system, String prompt, String modelId,
-            boolean serverSideFallback) {
+            boolean serverSideFallback, long maxTokens) {
         var params = MessageCreateParams.builder()
                 .model(modelId)
                 .maxTokens(maxTokens)

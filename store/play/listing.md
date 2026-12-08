@@ -37,35 +37,64 @@ Fota ett finskt brev och läs vad det säger, vad du ska göra och när.
 ### English
 
 ```
-Opas reads Finnish official letters for you.
+IMPORTANT: Opas is an independent app. It does not represent any government entity. It is not made by, approved by or connected to Kela, Vero, Migri, DVV, TE services or any other Finnish authority. For official information, always use the authorities' own websites listed under OFFICIAL SOURCES below.
 
-Take a photo of a letter, or import a PDF. Opas explains it in plain English: what the letter says, what you need to do, and by when. Dates and amounts are pulled out so you can see them at a glance. Everything stays in one place, searchable and filed by sender.
+Got a letter in Finnish and not sure what it means? Take a photo. Opas tells you what it says, what you need to do, and by when.
 
-WHICH LETTERS
-Opas reads letters from Kela, Verohallinto (Vero), Migri, DVV, TE-palvelut and most other Finnish senders. Paper letters, photos and PDFs all work.
+Opas is made for international students, workers and families living in Finland. Official letters from Kela, Vero, Migri and other offices are long, formal and often only in Finnish or Swedish. Opas turns them into a short, clear explanation you can act on.
+
+HOW IT WORKS
+1. Photograph the letter, or import a PDF.
+2. Opas reads it and explains it in plain language.
+3. You see the important dates, amounts and the steps to take.
 
 WHAT YOU GET
-• A short explanation of what the letter means, in plain English
-• The deadlines it contains, with reminders before they pass
+• A short summary of what the letter is about
+• Deadlines pulled out of the letter, with reminders before they pass
 • Amounts, reference numbers and what to pay, if anything
-• Folders and search, so a letter from last spring is easy to find
-• Reply drafts in Finnish, for letters that need an answer
+• A clear list of actions, so you know your next step
+• A warning if a letter looks like a scam
+• Reply drafts in Finnish for letters that need an answer
+• All your letters in one place, sorted by sender and easy to search
 
-PRIVACY
-Your letters contain personal data, so Opas takes it seriously. Names, identity numbers and addresses are removed on our own server before any AI sees the text. The rest is sent to Claude, an AI made by Anthropic, which may process it outside the EU, for example in the United States. Anthropic doesn't use your letters to train AI. You agree before the first scan, and you can take permission back at any time under Profile → AI reading.
+WHICH LETTERS
+Letters from Kela, Verohallinto (Vero), Migri, DVV, TE services, municipalities, landlords and most other Finnish senders. Paper letters, photos and PDFs all work.
 
-Opas is an independent app. It is not made by, approved by, or connected to Kela, Vero, Migri, DVV, TE-palvelut or any other Finnish authority.
+OFFICIAL SOURCES
+Opas explains the letter you scan. It does not publish government information of its own. The original, official information comes from each authority:
+• Kela (social security): https://www.kela.fi
+• Vero, the Finnish Tax Administration: https://www.vero.fi
+• Migri, the Finnish Immigration Service: https://migri.fi
+• DVV, the Digital and Population Data Services Agency: https://dvv.fi
+• TE services and employment services: https://tyomarkkinatori.fi
+• All Finnish public services: https://www.suomi.fi
+These links are also in the app, under Profile.
 
+YOUR PRIVACY
+Your letters contain personal information, so we protect it:
+• Names, personal identity codes and addresses are removed on our own server before any AI reads the text.
+• The rest of the text is explained by Claude, an AI from Anthropic. It may be processed outside the EU, for example in the United States. Anthropic does not use your letters to train its AI.
+• You give permission before your first scan, and you can withdraw it at any time in Profile.
+• You can delete any letter, or your whole account, in the app.
+Privacy Policy: https://getopas.app/privacy/
+
+PRICE
 Free accounts include 3 letters a month.
 
-Opas does not give legal advice. AI can make mistakes, so check dates and amounts against the original letter before you act on them.
+LANGUAGES
+The app is available in English, Finnish and Swedish.
 
-Questions or problems: hello@getopas.app. We answer in English, Suomi and Svenska.
+GOOD TO KNOW
+Opas explains letters. It does not give legal advice. AI can make mistakes, so check dates and amounts against the original letter, and the authority's own website, before you act. If an answer looks wrong, tap "Report this answer" and we will look at it.
+
+Questions or feedback: hello@getopas.app
 ```
 
 ### Finnish
 
 ```
+TÄRKEÄÄ: Opas on itsenäinen sovellus. Se ei edusta mitään viranomaista. Sitä ei ole tehnyt tai hyväksynyt Kela, Vero, Migri, DVV, TE-palvelut tai mikään muu suomalainen viranomainen, eikä se ole yhteydessä niihin. Virallinen tieto löytyy aina viranomaisten omilta sivuilta, jotka on lueteltu kohdassa VIRALLISET LÄHTEET.
+
 Opas lukee puolestasi suomalaiset viranomaiskirjeet.
 
 Ota kirjeestä kuva tai tuo PDF. Opas kertoo selkeällä kielellä, mitä kirje sanoo, mitä sinun pitää tehdä ja mihin mennessä. Päivämäärät ja summat nostetaan esiin, jotta näet ne yhdellä silmäyksellä. Kaikki kirjeet pysyvät yhdessä paikassa, haettavina ja lähettäjän mukaan järjestettyinä.
@@ -79,6 +108,16 @@ MITÄ SAAT
 • Summat, viitenumerot ja sen, mitä pitää maksaa
 • Kansiot ja haun, jotta viime kevään kirje löytyy helposti
 • Vastausluonnokset suomeksi kirjeisiin, joihin pitää vastata
+
+VIRALLISET LÄHTEET
+Opas selittää skannaamasi kirjeen. Se ei julkaise omaa viranomaistietoa. Alkuperäinen, virallinen tieto on kunkin viranomaisen sivuilla:
+• Kela: https://www.kela.fi
+• Verohallinto: https://www.vero.fi
+• Maahanmuuttovirasto (Migri): https://migri.fi
+• Digi- ja väestötietovirasto (DVV): https://dvv.fi
+• TE-palvelut ja työllisyyspalvelut: https://tyomarkkinatori.fi
+• Kaikki julkiset palvelut: https://www.suomi.fi
+Linkit löytyvät myös sovelluksesta kohdasta Profiili.
 
 TIETOSUOJA
 Kirjeissäsi on henkilötietoja, joten Opas suhtautuu niihin vakavasti. Nimet, henkilötunnukset ja osoitteet poistetaan omalla palvelimellamme ennen kuin tekoäly näkee tekstin. Loppu tekstistä lähetetään Claudelle, Anthropicin tekoälylle, joka voi käsitellä sitä EU:n ulkopuolella, esimerkiksi Yhdysvalloissa. Anthropic ei käytä kirjeitäsi tekoälyn kouluttamiseen. Annat luvan ennen ensimmäistä skannausta ja voit perua sen milloin tahansa kohdassa Profiili → Tekoälyluku.
@@ -95,6 +134,8 @@ Kysymyksiä tai ongelmia: hello@getopas.app. Vastaamme englanniksi, suomeksi ja 
 ### Swedish
 
 ```
+VIKTIGT: Opas är en oberoende app. Den representerar ingen myndighet. Den är inte gjord eller godkänd av Kela, Vero, Migri, DVV, TE-tjänster eller någon annan finsk myndighet och är inte kopplad till dem. Officiell information finns alltid på myndigheternas egna webbplatser, som listas under OFFICIELLA KÄLLOR.
+
 Opas läser finska myndighetsbrev åt dig.
 
 Fota ett brev eller importera en PDF. Opas förklarar på klarspråk vad brevet säger, vad du behöver göra och när. Datum och belopp lyfts fram så att du ser dem direkt. Allt finns på ett ställe, sökbart och sorterat efter avsändare.
@@ -108,6 +149,16 @@ DET HÄR FÅR DU
 • Belopp, referensnummer och vad som ska betalas
 • Mappar och sökning, så att ett brev från i våras är lätt att hitta
 • Svarsutkast på finska till brev som behöver ett svar
+
+OFFICIELLA KÄLLOR
+Opas förklarar brevet du skannar. Appen publicerar ingen egen myndighetsinformation. Den ursprungliga, officiella informationen finns hos varje myndighet:
+• Kela: https://www.kela.fi
+• Skatteförvaltningen (Vero): https://www.vero.fi
+• Migrationsverket (Migri): https://migri.fi
+• Myndigheten för digitalisering och befolkningsdata (DVV): https://dvv.fi
+• TE-tjänster och sysselsättningstjänster: https://tyomarkkinatori.fi
+• Alla offentliga tjänster: https://www.suomi.fi
+Länkarna finns också i appen under Profil.
 
 INTEGRITET
 Dina brev innehåller personuppgifter, och Opas tar det på allvar. Namn, personbeteckningar och adresser tas bort på vår egen server innan någon AI ser texten. Resten skickas till Claude, en AI från Anthropic, som kan behandla den utanför EU, till exempel i USA. Anthropic använder inte dina brev för att träna AI. Du samtycker före den första skanningen och kan ta tillbaka samtycket när som helst under Profil → AI-läsning.
@@ -134,7 +185,7 @@ Frågor eller problem: hello@getopas.app. Vi svarar på engelska, finska och sve
 | Ads | No |
 | In-app purchases | No, until P1-6 lands. Billing is off on Android (`CAN_PURCHASE`) |
 | App access | All features need an account. Provide a verified demo login |
-| Government app | No. Opas is independent; keep the disclaimer in the listing |
+| Government app | No. Opas is independent; keep the disclaimer at the top of the description and the OFFICIAL SOURCES links (Play Misleading Claims policy, rejection of 8 Dec 2026) |
 | News app | No |
 | COVID-19 app | No |
 | Data safety | See `data-safety.md` |

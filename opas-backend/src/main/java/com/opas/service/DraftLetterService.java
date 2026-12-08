@@ -16,12 +16,16 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DraftLetterService {
+
+    private static final Logger log = LoggerFactory.getLogger(DraftLetterService.class);
 
     private final DocumentRepository documentRepository;
     private final DraftLetterRepository draftLetterRepository;
@@ -34,6 +38,7 @@ public class DraftLetterService {
     private final RateLimiter rateLimiter;
     private final boolean freeForEveryone;
     private final AiConsentGuard aiConsentGuard;
+    private final long maxTokens;
 
     /**
      * Drafts per account per day. Each one is a full Claude call (and an OCR call for a
@@ -48,7 +53,8 @@ public class DraftLetterService {
             SubscriptionRepository subscriptionRepository, StorageService storageService,
             TextExtractionService textExtractionService, PresidioService presidioService,
             ClaudeClient claudeClient, RateLimiter rateLimiter, AiConsentGuard aiConsentGuard,
-            @Value("${opas.drafts.free-for-everyone:false}") boolean freeForEveryone) {
+            @Value("${opas.drafts.free-for-everyone:false}") boolean freeForEveryone,
+            @Value("${opas.drafts.max-tokens:8000}") long maxTokens) {
         this.documentRepository = documentRepository;
         this.draftLetterRepository = draftLetterRepository;
         this.userRepository = userRepository;
@@ -60,6 +66,7 @@ public class DraftLetterService {
         this.rateLimiter = rateLimiter;
         this.freeForEveryone = freeForEveryone;
         this.aiConsentGuard = aiConsentGuard;
+        this.maxTokens = maxTokens;
     }
 
     /**
@@ -119,7 +126,16 @@ public class DraftLetterService {
                 java.util.Collections.singletonList(document.getUser().getName()));
 
         String prompt = buildPrompt(document.getFilename(), content, request.tone(), request.includeOriginal());
-        String generatedText = claudeClient.complete(PromptSafety.SYSTEM_RULES, prompt).text();
+        long startedAt = System.nanoTime();
+        ClaudeClient.Reply reply = claudeClient.complete(PromptSafety.SYSTEM_RULES, prompt, maxTokens);
+        log.info("Draft timing: documentId={}, claudeMs={}, tokensOut={}", documentId,
+                (System.nanoTime() - startedAt) / 1_000_000, reply.outputTokens());
+        String generatedText = reply.text();
+        if (generatedText == null || generatedText.isBlank()) {
+            // Thinking used the whole cap, or the reply had no text: an empty "draft" would
+            // look like success in the app, so fail and let the user try again.
+            throw new IllegalStateException("Claude returned no draft text");
+        }
 
         DraftLetter draft = new DraftLetter();
         draft.setDocument(document);
