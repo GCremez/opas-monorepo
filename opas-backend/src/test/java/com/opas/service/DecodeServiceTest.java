@@ -170,6 +170,8 @@ class DecodeServiceTest {
         assertEquals("claude-sonnet-5-5", saved.getValue().getModel());
         assertEquals(1200, saved.getValue().getTokensIn());
         assertEquals("{\"title\": \"Decoded\"}", saved.getValue().getStructuredData());
+        // Only the redacted text is kept, for reply drafts once the upload has expired.
+        assertEquals("scrubbed content", saved.getValue().getRedactedText());
         // Announced so the "letter is ready" push goes out once this commits.
         verify(events).publishEvent(new DecodeReadyEvent(userId, documentId));
     }

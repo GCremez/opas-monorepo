@@ -204,6 +204,8 @@ public class DecodeService {
         // to the raw dump. Invalid JSON just leaves structuredData null.
         result.setStructuredData(extractJsonObject(rawText));
         result.setPiiScrubbed(true);
+        // Already redacted: reply drafts are written from this, not from the upload.
+        result.setRedactedText(content);
         result.setModel(reply.model());
         result.setTokensIn(tokensIn);
         result.setTokensOut(tokensOut);
