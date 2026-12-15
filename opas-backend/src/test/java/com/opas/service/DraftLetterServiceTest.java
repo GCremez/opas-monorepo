@@ -4,15 +4,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import com.opas.config.DecodeFailedException;
+import com.opas.domain.DecodeResult;
 import com.opas.domain.Document;
 import com.opas.domain.DraftLetter;
 import com.opas.domain.Subscription;
 import com.opas.domain.User;
 import com.opas.dto.DraftLetterRequest;
+import com.opas.repository.DecodeResultRepository;
 import com.opas.repository.DocumentRepository;
 import com.opas.repository.DraftLetterRepository;
 import com.opas.repository.SubscriptionRepository;
 import com.opas.repository.UserRepository;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +25,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 
 @ExtendWith(MockitoExtension.class)
 class DraftLetterServiceTest {
@@ -29,6 +34,8 @@ class DraftLetterServiceTest {
     private DocumentRepository documentRepository;
     @Mock
     private DraftLetterRepository draftLetterRepository;
+    @Mock
+    private DecodeResultRepository decodeResultRepository;
     @Mock
     private UserRepository userRepository;
     @Mock
@@ -66,7 +73,7 @@ class DraftLetterServiceTest {
     }
 
     private DraftLetterService service(boolean freeForEveryone) {
-        return new DraftLetterService(documentRepository, draftLetterRepository, userRepository,
+        return new DraftLetterService(documentRepository, draftLetterRepository, decodeResultRepository, userRepository,
                 subscriptionRepository, storageService, textExtractionService, presidioService,
                 claudeClient, rateLimiter, new AiConsentGuard("v4"), freeForEveryone, 8000);
     }
@@ -193,5 +200,64 @@ class DraftLetterServiceTest {
         assertTrue(prompt.length() < PromptSafety.MAX_DOCUMENT_CHARS + 5_000);
         assertTrue(DecodeService.buildDecodePrompt("big.txt", huge, "en").length()
                 < PromptSafety.MAX_DOCUMENT_CHARS + 5_000);
+    }
+
+    private DecodeResult decode(String redactedText, String structuredData) {
+        DecodeResult r = new DecodeResult();
+        r.setDocument(document);
+        r.setRedactedText(redactedText);
+        r.setStructuredData(structuredData);
+        return r;
+    }
+
+    private String draftPrompt() {
+        when(claudeClient.complete(anyString(), anyString(), anyLong())).thenReturn(new ClaudeClient.Reply("Hyvä Kela, ...", "m", 1, 1));
+        when(draftLetterRepository.save(any(DraftLetter.class))).thenAnswer(i -> i.getArgument(0));
+        service(true).generateDraft(userId, documentId, new DraftLetterRequest("professional", true));
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(claudeClient).complete(eq(PromptSafety.SYSTEM_RULES), prompt.capture(), eq(8000L));
+        return prompt.getValue();
+    }
+
+    /** Decoded letters keep their redacted text: the draft needs neither S3 nor Presidio. */
+    @Test
+    void draftsFromTheSavedRedactedTextWithoutTheUpload() {
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+        when(decodeResultRepository.findByDocumentId(documentId))
+                .thenReturn(List.of(decode("Hei <PERSON>, päätös 123/2026.", "{\"summary\":\"x\"}")));
+
+        String prompt = draftPrompt();
+
+        assertTrue(prompt.contains("Hei <PERSON>, päätös 123/2026."));
+        assertFalse(prompt.contains("no longer stored"));
+        verifyNoInteractions(storageService, textExtractionService, presidioService);
+    }
+
+    /** The bug Google Play hit: the bucket had expired the upload, and every draft was a 500. */
+    @Test
+    void draftsFromTheExplanationWhenTheUploadIsGone() {
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+        when(decodeResultRepository.findByDocumentId(documentId))
+                .thenReturn(List.of(decode(null, "{\"summary\":\"Kela asks for more information by 1 Jan\"}")));
+        when(storageService.getObjectBytes(document.getS3Key()))
+                .thenThrow(NoSuchKeyException.builder().message("The specified key does not exist.").build());
+
+        String prompt = draftPrompt();
+
+        assertTrue(prompt.contains("Kela asks for more information by 1 Jan"));
+        assertTrue(prompt.contains("no longer stored"));
+        verifyNoInteractions(textExtractionService, presidioService);
+    }
+
+    @Test
+    void clearErrorWhenTheUploadIsGoneAndNothingWasDecoded() {
+        when(documentRepository.findById(documentId)).thenReturn(Optional.of(document));
+        when(decodeResultRepository.findByDocumentId(documentId)).thenReturn(List.of());
+        when(storageService.getObjectBytes(document.getS3Key()))
+                .thenThrow(NoSuchKeyException.builder().message("gone").build());
+
+        assertThrows(DecodeFailedException.class, () -> service(true)
+                .generateDraft(userId, documentId, new DraftLetterRequest("formal", true)));
+        verifyNoInteractions(claudeClient);
     }
 }

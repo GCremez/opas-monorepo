@@ -35,6 +35,11 @@ public class DecodeResult {
     @Column(name = "pii_scrubbed", nullable = false)
     private boolean piiScrubbed;
 
+    // The letter text the AI read, with personal details already removed. Drafts are
+    // written from it, so they don't need the original upload (which S3 expires).
+    @Column(name = "redacted_text", columnDefinition = "text")
+    private String redactedText;
+
     private String model;
 
     @Column(name = "tokens_in")
@@ -154,5 +159,14 @@ public class DecodeResult {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    @Nullable
+    public String getRedactedText() {
+        return redactedText;
+    }
+
+    public void setRedactedText(@Nullable String redactedText) {
+        this.redactedText = redactedText;
     }
 }
