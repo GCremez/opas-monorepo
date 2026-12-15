@@ -16,6 +16,29 @@ Two ways to get the server for free at the start:
 
 Opas needs about 4 GB; the memory limits in `docker-compose.yml` add up to that.
 
+## Getting into the server
+
+**Port 22 (SSH) is closed.** Connect through the browser with AWS Session Manager. It works
+from any network (home Wi-Fi, a phone hotspot) because it doesn't depend on your IP address.
+
+1. console.aws.amazon.com → region **Europe (Stockholm)** → **EC2 → Instances**.
+2. Tick **opas-server** → **Connect** → **Session Manager** tab → **Connect**.
+3. In the terminal that opens:
+   ```bash
+   sudo su - ubuntu
+   cd ~/opas-monorepo/opas-infra/server
+   ```
+
+This needs the **AmazonSSMManagedInstanceCore** policy on the `opas-server` IAM role (already
+added). Keep MFA on the AWS login: it is now the only way in. Do not reopen port 22; the
+security group keeps only HTTP (80) and HTTPS (443).
+
+Useful once connected:
+
+- Backend errors: `docker compose logs --since 15m backend | grep -i -A 15 "ERROR\|Exception"`
+- What is deployed: `git -C ~/opas-monorepo log -1 --oneline`
+- Last auto-deploys: `journalctl -u opas-auto-update --no-pager | tail -20`
+
 ## 1A. Create the server on AWS (EC2)
 
 All in **Europe (Stockholm) eu-north-1**.
@@ -37,7 +60,9 @@ All in **Europe (Stockholm) eu-north-1**.
      `aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2 --http-endpoint enabled --region eu-north-1`
 3. **Fixed IP address:** EC2 → Elastic IPs → Allocate → Associate with `opas-server`.
    (Public IPv4 addresses cost the same either way; this one doesn't change on reboot.)
-4. **Connect:** `ssh -i opas-server.pem ubuntu@<elastic-ip>`
+4. **Connect:** `ssh -i opas-server.pem ubuntu@<elastic-ip>` for the first setup only. Once
+   the server runs, use Session Manager in the browser instead and close port 22 (see
+   **Getting into the server** below).
 5. **Swap** (a cushion for the 4 GB of memory):
    ```bash
    sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
