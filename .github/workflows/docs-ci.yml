@@ -6,17 +6,26 @@ on:
   push:
     branches: [main]
     paths: ['docs/**', 'scripts/check_docs.py', 'scripts/wellknown.py', '.github/workflows/docs-ci.yml']
+  # Every pull request to main, so the required checks always report (see detect-changes.yml).
   pull_request:
     branches: [main]
-    paths: ['docs/**', 'scripts/check_docs.py', 'scripts/wellknown.py', '.github/workflows/docs-ci.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    uses: ./.github/workflows/detect-changes.yml
+    permissions:
+      pull-requests: read
+    with:
+      pattern: '^(docs/|scripts/(check_docs|wellknown)\.py$|\.github/workflows/(docs-ci|detect-changes)\.yml$)'
+
   validate:
     name: Validate getopas.app pages
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

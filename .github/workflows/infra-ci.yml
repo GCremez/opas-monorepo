@@ -5,9 +5,9 @@ on:
   push:
     branches: [main, develop]
     paths: ['opas-infra/**', 'opas-backend/src/main/resources/presidio/**', 'opas-backend/src/test/resources/redaction/**', '.github/workflows/infra-ci.yml']
+  # Every pull request to main, so the required checks always report (see detect-changes.yml).
   pull_request:
     branches: [main]
-    paths: ['opas-infra/**', 'opas-backend/src/main/resources/presidio/**', 'opas-backend/src/test/resources/redaction/**', '.github/workflows/infra-ci.yml']
   workflow_dispatch:
     inputs:
       deploy:
@@ -23,8 +23,17 @@ defaults:
     working-directory: opas-infra
 
 jobs:
+  changes:
+    uses: ./.github/workflows/detect-changes.yml
+    permissions:
+      pull-requests: read
+    with:
+      pattern: '^(opas-infra/|opas-backend/src/main/resources/presidio/|opas-backend/src/test/resources/redaction/|\.github/workflows/(infra-ci|detect-changes)\.yml$)'
+
   validate:
     name: Validate
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
