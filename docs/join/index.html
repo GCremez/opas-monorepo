@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the Opas waitlist · Opas</title>
+<meta name="description" content="Get Opas early: every Finnish letter from Kela, Vero and Migri explained in plain English. Leave your email and we'll send your invite.">
+<meta name="theme-color" content="#f2ede2">
+<meta property="og:title" content="Join the Opas waitlist">
+<meta property="og:description" content="Every Finnish letter from Kela, Vero and Migri, explained in plain English. Leave your email and we'll send your invite.">
+<meta property="og:url" content="https://getopas.app/join/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Opas">
+<link rel="canonical" href="https://getopas.app/join/">
+<meta property="og:image" content="https://getopas.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Opas — every Finnish letter, in a language you actually read.">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Join the Opas waitlist">
+<meta name="twitter:description" content="Every Finnish letter from Kela, Vero and Migri, explained in plain English. Leave your email and we'll send your invite.">
+<meta name="twitter:image" content="https://getopas.app/og-image.png">
+<meta name="twitter:image:alt" content="Opas — every Finnish letter, in a language you actually read.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.join{max-width:560px}
+.join h1{margin-bottom:14px}
+.gets{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
+.gets li{display:flex;gap:12px;align-items:baseline;font:400 17px/1.5 'Instrument Sans',sans-serif}
+.gets li::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:#35503f;transform:translateY(-2px)}
+.form-box{margin-top:20px;padding:24px;border:1px solid rgba(33,30,22,.14);border-radius:20px;background:rgba(255,255,255,.35);min-height:360px}
+.form-box iframe{width:100%;border:0;min-height:340px}
+.small{font:400 13px/1.5 'Instrument Sans',sans-serif;color:rgba(33,30,22,.68);margin-top:16px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+<nav class="wrap nav" aria-label="Main">
+  <a href="/" class="brand" aria-label="Opas home"><svg width="30" height="30" viewBox="0 0 140 140" fill="none" aria-hidden="true"><circle cx="70" cy="70" r="56" stroke="#35503f" stroke-width="5"/><circle cx="70" cy="70" r="43" stroke="#b3a894" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="70" cy="26" r="10" fill="#35503f"/><circle cx="108" cy="92" r="10" fill="#916219"/><circle cx="32" cy="92" r="10" fill="#9c3a2c"/></svg><span>Opas</span></a>
+  <div class="spacer"></div>
+  <a href="/#how" class="link navlink hide-xs">How it works</a>
+</nav>
+<main id="main" tabindex="-1">
+  <header class="wrap doc-head load join" style="padding-top:32px;padding-bottom:8px">
+    <h1>Never guess what a Finnish letter says again.</h1>
+    <p class="lead">Opas explains letters from Kela, Vero and Migri in plain English, and keeps every deadline. Leave your email and we'll send your invite.</p>
+    <ul class="gets">
+      <li>What the letter means, in about ten seconds</li>
+      <li>The one thing you have to do, and by when</li>
+      <li>Your name and ID number hidden before anything is read</li>
+    </ul>
+  </header>
+  <div class="wrap join" style="padding-bottom:72px">
+    <div class="form-box">
+      <iframe id="tally" title="Join the Opas waitlist" loading="eager"></iframe>
+    </div>
+    <p class="small">Form not showing? <a id="direct" href="https://tally.so/r/J1zDDR?utm_source=join">Open it on its own page</a>.</p>
+    <p class="small">Free to join. Beta testers hear about Premium first. One email when your invite is ready; unsubscribe any time. Opas is an independent app, not connected to any Finnish authority. <a href="/privacy/">Privacy policy</a>.</p>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <span class="name">Opas</span>
+    <span>getopas.app</span>
+    <div class="spacer"></div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/support/" class="link navlink">Support</a>
+      <a href="/privacy/" class="link navlink">Privacy</a>
+      <a href="/terms/" class="link navlink">Terms</a>
+    </nav>
+  </div>
+  <div class="wrap"><p class="foot-note">Opas is provided by Crea8ivIQ, Y-tunnus 3244824-8, Finland. It is an independent app, not run by, or connected to, Kela, Vero, Migri or any other Finnish authority.</p></div>
+</footer>
+</div>
+<script>
+(function(){
+  // Where the visitor came from: /join/?s=tiktok, or standard utm_source / utm_campaign.
+  var q=new URLSearchParams(location.search);
+  var clean=function(v){return (v||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40)};
+  var src=clean(q.get('s')||q.get('utm_source'))||(document.referrer?'referral':'direct');
+  var p=new URLSearchParams({alignLeft:'1',hideTitle:'1',transparentBackground:'1',dynamicHeight:'1',utm_source:src,utm_campaign:clean(q.get('utm_campaign')),placement:'join-page'});
+  var f=document.getElementById('tally');
+  document.getElementById('direct').href='https://tally.so/r/J1zDDR?'+new URLSearchParams({utm_source:src,placement:'join-page-direct'}).toString();
+  f.setAttribute('data-tally-src','https://tally.so/embed/J1zDDR?'+p.toString());
+  var s=document.createElement('script');
+  s.src='https://tally.so/widgets/embed.js';
+  s.onload=function(){if(window.Tally)window.Tally.loadEmbeds()};
+  s.onerror=function(){f.src=f.getAttribute('data-tally-src')};
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>
