@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join the Opas waitlist · Opas</title>
-<meta name="description" content="Get Opas early: every Finnish letter from Kela, Vero and Migri explained in plain English. Leave your email and we'll send your invite.">
+<title>Get Opas for Android or iPhone · Opas</title>
+<meta name="description" content="Every Finnish letter from Kela, Vero and Migri explained in plain English. Live on Google Play. iPhone users can join the waitlist.">
 <meta name="theme-color" content="#f2ede2">
-<meta property="og:title" content="Join the Opas waitlist">
-<meta property="og:description" content="Every Finnish letter from Kela, Vero and Migri, explained in plain English. Leave your email and we'll send your invite.">
+<meta property="og:title" content="Get Opas: Finnish letters in plain English">
+<meta property="og:description" content="Every Finnish letter from Kela, Vero and Migri, explained in plain English. Live on Google Play; iPhone waitlist open.">
 <meta property="og:url" content="https://getopas.app/join/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Opas">
@@ -18,8 +18,8 @@
 <meta property="og:image:alt" content="Opas — every Finnish letter, in a language you actually read.">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Join the Opas waitlist">
-<meta name="twitter:description" content="Every Finnish letter from Kela, Vero and Migri, explained in plain English. Leave your email and we'll send your invite.">
+<meta name="twitter:title" content="Get Opas: Finnish letters in plain English">
+<meta name="twitter:description" content="Every Finnish letter from Kela, Vero and Migri, explained in plain English. Live on Google Play; iPhone waitlist open.">
 <meta name="twitter:image" content="https://getopas.app/og-image.png">
 <meta name="twitter:image:alt" content="Opas — every Finnish letter, in a language you actually read.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -35,6 +35,8 @@
 .gets li::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:#35503f;transform:translateY(-2px)}
 .form-box{margin-top:20px;padding:24px;border:1px solid rgba(33,30,22,.14);border-radius:20px;background:rgba(255,255,255,.35);min-height:360px}
 .form-box iframe{width:100%;border:0;min-height:340px}
+.get{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;margin-top:28px;border-radius:999px;background:#35503f;color:#f2ede2;font:600 17px 'Instrument Sans',sans-serif;text-decoration:none}
+.ios{margin:24px 0 8px}
 .small{font:400 13px/1.5 'Instrument Sans',sans-serif;color:rgba(33,30,22,.68);margin-top:16px}
 </style>
 </head>
@@ -49,7 +51,8 @@
 <main id="main" tabindex="-1">
   <header class="wrap doc-head load join" style="padding-top:32px;padding-bottom:8px">
     <h1>Never guess what a Finnish letter says again.</h1>
-    <p class="lead">Opas explains letters from Kela, Vero and Migri in plain English, and keeps every deadline. Leave your email and we'll send your invite.</p>
+    <p class="lead">Opas explains letters from Kela, Vero and Migri in plain English, and keeps every deadline. Free for 3 letters a month.</p>
+    <a class="get" id="play" href="https://play.google.com/store/apps/details?id=app.getopas&amp;referrer=utm_source%3Dgetopas.app%26utm_medium%3Djoin-page">Get it on Google Play</a>
     <ul class="gets">
       <li>What the letter means, in about ten seconds</li>
       <li>The one thing you have to do, and by when</li>
@@ -57,11 +60,13 @@
     </ul>
   </header>
   <div class="wrap join" style="padding-bottom:72px">
+    <h2 class="ios">On iPhone?</h2>
+    <p>The iPhone app comes later. Leave your email and we'll tell you when it's ready.</p>
     <div class="form-box">
-      <iframe id="tally" title="Join the Opas waitlist" loading="eager"></iframe>
+      <iframe id="tally" title="Join the Opas iPhone waitlist" loading="eager"></iframe>
     </div>
     <p class="small">Form not showing? <a id="direct" href="https://tally.so/r/J1zDDR?utm_source=join">Open it on its own page</a>.</p>
-    <p class="small">Free to join. Beta testers hear about Premium first. One email when your invite is ready; unsubscribe any time. Opas is an independent app, not connected to any Finnish authority. <a href="/privacy/">Privacy policy</a>.</p>
+    <p class="small">Free to join. One email when the iPhone app is ready; unsubscribe any time. Opas is an independent app, not connected to any Finnish authority. <a href="/privacy/">Privacy policy</a>.</p>
   </div>
 </main>
 <footer class="foot">
@@ -86,6 +91,7 @@
   var src=clean(q.get('s')||q.get('utm_source'))||(document.referrer?'referral':'direct');
   var p=new URLSearchParams({alignLeft:'1',hideTitle:'1',transparentBackground:'1',dynamicHeight:'1',utm_source:src,utm_campaign:clean(q.get('utm_campaign')),placement:'join-page'});
   var f=document.getElementById('tally');
+  document.getElementById('play').href='https://play.google.com/store/apps/details?id=app.getopas&referrer='+encodeURIComponent('utm_source='+src+'&utm_medium=join-page');
   document.getElementById('direct').href='https://tally.so/r/J1zDDR?'+new URLSearchParams({utm_source:src,placement:'join-page-direct'}).toString();
   f.setAttribute('data-tally-src','https://tally.so/embed/J1zDDR?'+p.toString());
   var s=document.createElement('script');
