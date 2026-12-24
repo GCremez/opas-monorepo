@@ -148,7 +148,7 @@ export default function DraftLetterScreen() {
               <Text className="font-serif text-prose text-fg">{draft}</Text>
             </View>
             <Text className="font-serif-italic text-[14px] leading-[21px] text-muted mb-5">{t('draftLetter.check_before_sending')}</Text>
-            <View className="flex-row gap-3">
+            <View className="gap-3">
               <Button variant="outline" block onPress={handleCopy}>
                 {copied ? t('draftLetter.copied') : t('draftLetter.copy')}
               </Button>
