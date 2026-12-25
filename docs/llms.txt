@@ -1,0 +1,33 @@
+# Opas
+
+> Opas is an Android app that explains Finnish letters in plain English. Take a photo or upload a PDF of a letter from Kela, Vero, Migri, DVV, a bank or a landlord, and Opas tells you what it says, what you need to do, and by when.
+
+Opas is made for people living in Finland who don't read Finnish well: international students, people who moved here for work, and their families. It is independent and not connected to Kela, Vero, Migri or any other authority. It is not legal or tax advice.
+
+## What Opas does
+- A plain-English summary of what the letter is about
+- Deadlines pulled out of the letter, with reminders before they pass
+- Amounts, reference numbers, and what to pay, if anything
+- A clear list of next steps
+- A warning if a letter looks like a scam
+- Reply drafts in Finnish for letters that need an answer
+- All letters in one place, sorted by sender and searchable
+- Works from a photo, a paper letter or a PDF
+- The app is in English, Finnish and Swedish
+- Personal details are hidden before the AI reads the letter
+
+## Price and platforms
+- Free: 3 letters a month
+- Android: Google Play, https://play.google.com/store/apps/details?id=app.getopas
+- iPhone: coming later, waitlist on https://getopas.app
+
+## Guides
+- [What does viimeistään mean?](https://getopas.app/guides/viimeistaan/): the word that marks your last day to act
+- [Kela asked for more information](https://getopas.app/guides/kela-more-information/): what to send and by when
+- [Jäännösvero, back tax in Finland](https://getopas.app/guides/jaannosvero-back-tax/): why there can be two due dates
+- [Migri täydennyspyyntö](https://getopas.app/guides/migri-taydennyspyynto/): Migri asking for more documents
+- [Check your Finnish tax card](https://getopas.app/guides/tax-card-income-ceiling/): the one sum that tells you if your income ceiling is right
+
+## Contact
+- Website: https://getopas.app
+- Support: https://getopas.app/support/
